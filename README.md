@@ -93,7 +93,7 @@ Then open the PR on GitHub against `main`, fill in the template, and request a r
 
 | Prefix | Use for | Example |
 |--------|---------|---------|
-| `feat/` | new functionality | `feat/checkout-flow` |
+| `feat/` | new functionality | `feat/cart-discount-code` |
 | `fix/` | bug fixes | `fix/login-redirect` |
 | `chore/` | build, config, deps | `chore/bump-postgres-driver` |
 | `docs/` | documentation only | `docs/sprint2-report` |
@@ -108,12 +108,20 @@ git checkout feat/your-branch
 git merge main          # resolve conflicts here, not in the PR
 ```
 
-### Rules
+### The four merge rules
 
-- One feature area per branch — keeps reviews small and conflicts rare.
-- Never commit `target/`, `.env`, IDE workspace files, or credentials. `.gitignore` covers the usual cases.
-- Run `./mvnw verify` before pushing; CI runs the same command on every PR.
-- Do not force-push to `main`.
+Agreed in Week 1. These exist because six people editing one Spring Boot app is where group projects usually break.
+
+1. **One file, one owner.** Need a change outside your area? Message the owner — don't edit it.
+2. **Shared files are frozen after Week 2.** Layout, nav, global CSS, and routing go through Nicc only.
+3. **Pull from `main` before every work session.** Every time, not just when you remember.
+4. **Merge daily, not weekly.** Small pull requests conflict far less than big ones.
+
+Plus the repo hygiene ones: never commit `target/`, `.env`, IDE workspace files, or credentials; run `./mvnw verify` before pushing; never force-push `main`.
+
+### When a merge breaks the build
+
+Nicc triages red CI first. It goes to Alden only when the failure is in the pipeline or the environment rather than the code. If Nicc is overloaded in Weeks 6–8, merge coordination moves to whoever is Scrum Master that week.
 
 ## 5. When something breaks
 
@@ -148,14 +156,30 @@ Locked in Week 1. These are not style preferences — breaking them causes rewor
 
 ## 7. Ownership
 
-| Area | Owner |
-|------|-------|
-| Backend / DB | |
-| Cart / checkout | |
-| Admin | |
-| Cloud / infra / CI | Ald |
-| QA / merge coordination | |
-| Scrum Master | rotates weekly |
+Roles are fixed for the whole project. Only Scrum Master rotates, weekly — whoever is SM that week still does their normal work, plus runs standups and keeps the board current.
+
+| Role | Area | Owner | Files after the Week 2 freeze |
+|------|------|-------|-------------------------------|
+| R1 | User accounts + auth | Emily | Auth pages — owner only |
+| R2 | Items / catalog + search | Max | Catalog and search pages — owner only |
+| R3 | Cart & checkout | Amir | Cart and checkout pages — owner only |
+| R4 | Admin backend | Figgy | Admin pages — owner only |
+| R5 | Cloud / infra | Alden | CI, deploy config, env files — owner only |
+| R6 | QA / testing + integration | Nicc | Layout, nav, global CSS, routing — **frozen**, changes go through Nicc |
+
+The database schema is owned by the whole team: it was agreed in Week 1, and changes get announced to everyone.
+
+Two coordination points worth remembering: discount codes and sale items are created in Figgy's admin and consumed in Amir's cart, so those two data shapes have to match; and Max and Amir carry the most surface area, so spare capacity goes to helping them, not to new scope.
+
+### Dates that matter
+
+| Date | What |
+|------|------|
+| Oct 18 | Feature-complete against the full requirement list. The real deadline — everything after is polish. |
+| Nov 1 | Feature freeze. No new features. |
+| Nov 9 | Demo, 15 minutes, every member presents their own section. |
+
+Full week-by-week plan, role detail, and grading breakdown: [`TeamDocs/TEAM_PLAN_1.pdf`](TeamDocs/TEAM_PLAN_1.pdf).
 
 ## 8. Layout
 

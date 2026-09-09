@@ -63,7 +63,9 @@ On Windows use `mvnw.cmd` instead of `./mvnw`.
 ./mvnw verify
 ```
 
-Tests use H2 (`src/test/resources/application.properties`), so no Docker or Postgres is needed.
+Tests run against a real PostgreSQL 16 container started by Testcontainers, so **Docker must be running**. No manual database setup: the container is created for the test run and thrown away afterward, and Spring Boot wires the connection details automatically. Reasoning is in [`docs/adr/0001-real-postgres-in-tests.md`](docs/adr/0001-real-postgres-in-tests.md).
+
+The first run pulls the `postgres:16` image and takes a minute; after that, container startup adds roughly 10 to 20 seconds.
 
 ## 4. Git workflow
 
@@ -119,7 +121,7 @@ Locked in Week 1. These are not style preferences — breaking them causes rewor
 
 - **Money is `BigDecimal`, never `double` or `float`.** Floating point produces wrong totals, and the 8.25% tax has to be exact.
 - **Item images go in `src/main/resources/static/images/`.** The database stores only the filename; the admin form takes a filename or a URL string. No file-upload handling.
-- **Postgres in Docker from day one.** No swapping in a different database for local work — dialect differences only surface at integration.
+- **Postgres in Docker from day one — tests included.** No H2, no in-memory substitute. Dialect differences only surface at integration, which is the worst time to find them.
 - **`docker compose up --build` is the whole setup on a new machine.** If it takes more than that, fix the compose file.
 - **Server-rendered Thymeleaf only.** No REST API layer, no JWT, no npm, no separate frontend build. Controllers return pages.
 - **Bootstrap 5 comes from the CDN** (`fragments/layout.html`). Prefer a Bootstrap utility class over new CSS; `static/css/app.css` is for the few overrides that Bootstrap can't express.
@@ -147,7 +149,8 @@ src/main/resources/
   templates/                  Thymeleaf views (fragments/layout.html is the shell)
   static/css/app.css          overrides on top of Bootstrap
   static/images/              item images, referenced by filename
-src/test/                     tests, H2-backed
+src/test/                     tests; TestcontainersConfiguration starts real Postgres
+docs/adr/                     architecture decision records
 .github/workflows/ci.yml      build + test on every push and PR
 compose.yaml                  app + Postgres
 Dockerfile                    multi-stage build (JDK 21 build, JRE 21 runtime)

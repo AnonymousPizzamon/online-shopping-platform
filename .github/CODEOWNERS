@@ -1,0 +1,65 @@
+# Code owners — who GitHub auto-requests review from.
+#
+# Mirrors the ownership table in the README. Later rules win over earlier ones,
+# so the shared-shell block at the bottom overrides everything above it.
+#
+# Requires each person to have write access to the repo; GitHub silently
+# ignores entries for users who don't.
+
+# ---------------------------------------------------------------------------
+# Default — anything not claimed below goes to infra
+# ---------------------------------------------------------------------------
+*                                               @AnonymousPizzamon
+
+# ---------------------------------------------------------------------------
+# R1 — User accounts + auth · Emily
+# ---------------------------------------------------------------------------
+/src/main/resources/templates/register.html     @emilymonge
+/src/main/resources/templates/login.html        @emilymonge
+/src/main/resources/templates/account.html      @emilymonge
+/src/main/java/**/auth/                         @emilymonge
+/src/main/java/**/config/SecurityConfig.java    @emilymonge
+
+# ---------------------------------------------------------------------------
+# R2 — Items / catalog + search · Max
+# ---------------------------------------------------------------------------
+/src/main/resources/templates/index.html        @Maxsav7
+/src/main/resources/templates/item*.html         @Maxsav7
+/src/main/resources/templates/catalog/          @Maxsav7
+/src/main/java/**/catalog/                      @Maxsav7
+
+# ---------------------------------------------------------------------------
+# R3 — Cart & checkout · Amir
+# ---------------------------------------------------------------------------
+/src/main/resources/templates/cart*.html         @zoeeeyyy
+/src/main/resources/templates/checkout*.html     @zoeeeyyy
+/src/main/resources/templates/order*.html        @zoeeeyyy
+/src/main/java/**/cart/                         @zoeeeyyy
+/src/main/java/**/checkout/                     @zoeeeyyy
+
+# ---------------------------------------------------------------------------
+# R4 — Admin backend · Figgy
+# ---------------------------------------------------------------------------
+/src/main/resources/templates/admin/            @RFigueroa7410
+/src/main/java/**/admin/                        @RFigueroa7410
+
+# ---------------------------------------------------------------------------
+# R5 — Cloud / infra · Alden
+# ---------------------------------------------------------------------------
+/.github/                                       @AnonymousPizzamon
+/Dockerfile                                     @AnonymousPizzamon
+/.dockerignore                                  @AnonymousPizzamon
+/compose.yaml                                   @AnonymousPizzamon
+/docs/adr/                                      @AnonymousPizzamon
+/pom.xml                                        @AnonymousPizzamon
+/.gitattributes                                 @AnonymousPizzamon
+/.gitignore                                     @AnonymousPizzamon
+
+# ---------------------------------------------------------------------------
+# R6 — QA / integration · Nicc
+# Shared shell: frozen after Week 2, changes go through Nicc.
+# Listed last so these rules win over the per-area rules above.
+# ---------------------------------------------------------------------------
+/src/main/resources/templates/fragments/        @nicdoescomp
+/src/main/resources/static/css/                 @nicdoescomp
+/src/test/                                      @nicdoescomp

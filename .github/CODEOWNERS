@@ -7,9 +7,9 @@
 # ignores entries for users who don't.
 
 # ---------------------------------------------------------------------------
-# Default — anything not claimed below goes to infra
+# Default — anything not claimed below is integration work, so it goes to QA
 # ---------------------------------------------------------------------------
-*                                               @AnonymousPizzamon
+*                                               @nicdoescomp
 
 # ---------------------------------------------------------------------------
 # R1 — User accounts + auth · Emily

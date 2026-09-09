@@ -115,7 +115,27 @@ git merge main          # resolve conflicts here, not in the PR
 - Run `./mvnw verify` before pushing; CI runs the same command on every PR.
 - Do not force-push to `main`.
 
-## 5. Project conventions
+## 5. When something breaks
+
+**`Could not find a valid Docker environment` during `mvnw verify`**
+Docker Desktop is not running. Start it, wait for the whale icon to settle, and check with `docker info`. The stack trace above this line is long and mentions `entityManagerFactory` and `dataSource` — ignore all of it, the last `Caused by` is the real one.
+
+**`invalid target release: 21` or unrecognized class file version**
+Wrong JDK. Run `java -version`; it must report 21. Not 17, not 24. In IntelliJ also check File → Project Structure → SDK.
+
+**Port 8080 or 5432 already in use**
+Something else is on the port — often a previous run that did not shut down. `docker compose down` first. For 5432, a locally installed PostgreSQL service will conflict with the container; stop the service or change the host-side port in `compose.yaml`.
+
+**`exec format error` or `mvnw: not found` inside the Docker build**
+Line endings on `mvnw` got converted to CRLF. `.gitattributes` prevents this, but a file committed before it existed can carry the problem. Fix with `git add --renormalize .`.
+
+**App starts but pages 404 or show a Thymeleaf error**
+Template name mismatch between the controller's return string and the file in `src/main/resources/templates/`. The exception names the template it looked for.
+
+**Tests pass locally but CI fails**
+Usually a file that was never committed. Check `git status` for untracked files that the build needs.
+
+## 6. Project conventions
 
 Locked in Week 1. These are not style preferences — breaking them causes rework.
 
@@ -126,7 +146,7 @@ Locked in Week 1. These are not style preferences — breaking them causes rewor
 - **Server-rendered Thymeleaf only.** No REST API layer, no JWT, no npm, no separate frontend build. Controllers return pages.
 - **Bootstrap 5 comes from the CDN** (`fragments/layout.html`). Prefer a Bootstrap utility class over new CSS; `static/css/app.css` is for the few overrides that Bootstrap can't express.
 
-## 6. Ownership
+## 7. Ownership
 
 | Area | Owner |
 |------|-------|
@@ -137,7 +157,7 @@ Locked in Week 1. These are not style preferences — breaking them causes rewor
 | QA / merge coordination | |
 | Scrum Master | rotates weekly |
 
-## 7. Layout
+## 8. Layout
 
 ```
 src/main/java/edu/utsa/cs3773/shoppingwebappteam9/
@@ -157,7 +177,7 @@ Dockerfile                    multi-stage build (JDK 21 build, JRE 21 runtime)
 TeamDocs/                     team plan, tech stack, role docs
 ```
 
-## 8. Configuration
+## 9. Configuration
 
 Datasource settings in `application.properties` point at `localhost` for IDE runs. Compose overrides them with `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`, so the same build works in both places.
 

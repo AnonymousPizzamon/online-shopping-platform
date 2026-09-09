@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Account', ~{::main})}" lang="en">
+<body>
+<main>
+    <h1>Account</h1>
+    <p>Signed in as <strong th:text="${currentUser}">user</strong>.</p>
+    <p class="muted">Order history and saved addresses go here.</p>
+</main>
+</body>
+</html>

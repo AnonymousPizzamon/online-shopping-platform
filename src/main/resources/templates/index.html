@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Home', ~{::main})}" lang="en">
+<body>
+<main>
+    <h1 th:text="${appName}">Team 9 Shop</h1>
+
+    <p th:if="${param.logout}" class="notice">You have been signed out.</p>
+
+    <p th:if="${currentUser}">
+        Signed in as <strong th:text="${currentUser}">user</strong>.
+    </p>
+    <p th:unless="${currentUser}">
+        <a th:href="@{/login}">Sign in</a> to start shopping.
+    </p>
+
+    <section>
+        <h2>Products</h2>
+        <p class="muted">The catalog lands here once the Product entity and repository are in.</p>
+    </section>
+</main>
+</body>
+</html>

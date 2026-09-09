@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Sign in', ~{::main})}" lang="en">
+<body>
+<main>
+    <h1>Sign in</h1>
+
+    <p th:if="${param.error}" class="error">Invalid username or password.</p>
+
+    <form th:action="@{/login}" method="post" class="stack">
+        <label>
+            Username
+            <input type="text" name="username" autocomplete="username" required autofocus>
+        </label>
+        <label>
+            Password
+            <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <button type="submit">Sign in</button>
+    </form>
+
+    <p class="muted">Demo accounts: <code>shopper</code> / <code>admin</code>, password <code>password</code>.</p>
+</main>
+</body>
+</html>

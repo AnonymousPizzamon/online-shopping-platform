@@ -1,0 +1,16 @@
+# Normalize line endings so the Maven wrapper and shell scripts work in Docker
+# regardless of the OS a teammate commits from.
+* text=auto eol=lf
+
+mvnw      text eol=lf
+*.sh      text eol=lf
+*.cmd     text eol=crlf
+*.bat     text eol=crlf
+
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.jar binary

@@ -1,0 +1,12 @@
+target/
+.git/
+.gitignore
+.idea/
+TeamDocs/
+*.iml
+*.md
+Dockerfile
+.dockerignore
+compose.yaml
+.github/
+README.md

@@ -1,0 +1,151 @@
+# ShoppingWebAppTeam9
+
+CS 3773 (Software Engineering) — Fall 2026, Team 9. Online shopping web application.
+
+**Stack:** Java 21, Spring Boot (Web, Thymeleaf, Security, Data JPA, Validation), PostgreSQL 16, Docker Compose. Tests run against in-memory H2.
+
+---
+
+## 1. Prerequisites
+
+| Tool | Version | Notes |
+|------|---------|-------|
+| JDK | 21 | Temurin recommended. `java -version` must report 21. |
+| Docker Desktop | current | Needed for the Postgres container. |
+| Git | current | |
+
+Maven is not required — the repo ships the wrapper (`mvnw` / `mvnw.cmd`).
+
+## 2. First-time setup
+
+```bash
+git clone https://github.com/Software-Engineering1-project/ShoppingWebAppTeam9.git
+cd ShoppingWebAppTeam9
+```
+
+Set your commit identity inside the repo (once):
+
+```bash
+git config user.name  "Your Name"
+git config user.email "your-github-email@example.com"
+```
+
+## 3. Running the app
+
+### Option A — everything in Docker (matches CI and the deploy target)
+
+```bash
+docker compose up --build
+```
+
+App: http://localhost:8080 · Postgres: `localhost:5432` (db `shopdb`, user `shop`, password `shop`).
+
+Stop with `Ctrl+C`. To wipe the database volume and start clean:
+
+```bash
+docker compose down -v
+```
+
+### Option B — database in Docker, app from the IDE
+
+Faster inner loop. DevTools restart and Thymeleaf cache-off are already configured.
+
+```bash
+docker compose up -d db
+./mvnw spring-boot:run
+```
+
+On Windows use `mvnw.cmd` instead of `./mvnw`.
+
+### Running tests
+
+```bash
+./mvnw verify
+```
+
+Tests use H2 (`src/test/resources/application.properties`), so no Docker or Postgres is needed.
+
+## 4. Git workflow
+
+`main` is always deployable. Nobody commits to `main` directly — everything lands through a pull request.
+
+```bash
+# 1. Start from the latest main
+git checkout main
+git pull
+
+# 2. Branch for your work
+git checkout -b feat/cart-add-item
+
+# 3. Commit as you go
+git add -A
+git commit -m "Add item-to-cart service and controller"
+
+# 4. Push and open a PR
+git push -u origin feat/cart-add-item
+```
+
+Then open the PR on GitHub against `main`, fill in the template, and request a review.
+
+### Branch naming
+
+| Prefix | Use for | Example |
+|--------|---------|---------|
+| `feat/` | new functionality | `feat/checkout-flow` |
+| `fix/` | bug fixes | `fix/login-redirect` |
+| `chore/` | build, config, deps | `chore/bump-postgres-driver` |
+| `docs/` | documentation only | `docs/sprint2-report` |
+
+### Keeping a branch current
+
+If `main` moved while you were working:
+
+```bash
+git checkout main && git pull
+git checkout feat/your-branch
+git merge main          # resolve conflicts here, not in the PR
+```
+
+### Rules
+
+- One feature area per branch — keeps reviews small and conflicts rare.
+- Never commit `target/`, `.env`, IDE workspace files, or credentials. `.gitignore` covers the usual cases.
+- Run `./mvnw verify` before pushing; CI runs the same command on every PR.
+- Do not force-push to `main`.
+
+## 5. Ownership
+
+| Area | Owner |
+|------|-------|
+| Backend / DB | |
+| Cart / checkout | |
+| Admin | |
+| Cloud / infra / CI | Ald |
+| QA / merge coordination | |
+| Scrum Master | rotates weekly |
+
+## 6. Layout
+
+```
+src/main/java/edu/utsa/cs3773/shoppingwebappteam9/
+  ShopApplication.java        entry point
+  config/                     Spring Security and app configuration
+  web/                        controllers and view advice
+src/main/resources/
+  application.properties      dev config; Docker overrides datasource via env vars
+  templates/                  Thymeleaf views (fragments/layout.html is the shell)
+  static/css/                 stylesheets
+src/test/                     tests, H2-backed
+.github/workflows/ci.yml      build + test on every push and PR
+compose.yaml                  app + Postgres
+Dockerfile                    multi-stage build (JDK 21 build, JRE 21 runtime)
+TeamDocs/                     team plan, tech stack, role docs
+```
+
+## 7. Configuration
+
+Datasource settings in `application.properties` point at `localhost` for IDE runs. Compose overrides them with `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`, so the same build works in both places.
+
+Schema is managed by `spring.jpa.hibernate.ddl-auto=update` for now. Before the AWS deploy this moves to a migration tool so schema changes are reviewable.
+
+Credentials in `compose.yaml` are local-development only. Real secrets go in environment variables on the deploy target, never in the repo.

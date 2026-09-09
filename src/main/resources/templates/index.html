@@ -2,10 +2,12 @@
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/layout :: layout('Home', ~{::main})}" lang="en">
 <body>
-<main>
-    <h1 th:text="${appName}">Team 9 Shop</h1>
+<main class="container flex-grow-1 py-4">
+    <h1 class="h2" th:text="${appName}">Team 9 Shop</h1>
 
-    <p th:if="${param.logout}" class="notice">You have been signed out.</p>
+    <div th:if="${param.logout}" class="alert alert-success" role="alert">
+        You have been signed out.
+    </div>
 
     <p th:if="${currentUser}">
         Signed in as <strong th:text="${currentUser}">user</strong>.
@@ -14,9 +16,29 @@
         <a th:href="@{/login}">Sign in</a> to start shopping.
     </p>
 
-    <section>
-        <h2>Products</h2>
-        <p class="muted">The catalog lands here once the Product entity and repository are in.</p>
+    <section class="mt-4">
+        <h2 class="h4">Products</h2>
+
+        <!-- Week 2: render mock items here, then swap the model attribute
+             for itemRepository.findAll() in Week 4. Template stays the same. -->
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3"
+             th:if="${items != null and !items.isEmpty()}">
+            <div class="col" th:each="item : ${items}">
+                <div class="card h-100">
+                    <img class="card-img-top" alt=""
+                         th:src="@{'/images/' + ${item.imageFile}}">
+                    <div class="card-body">
+                        <h3 class="card-title h6" th:text="${item.name}">Item</h3>
+                        <p class="card-text fw-semibold"
+                           th:text="'$' + ${#numbers.formatDecimal(item.price, 1, 2)}">$0.00</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p class="text-secondary" th:if="${items == null or items.isEmpty()}">
+            The catalog lands here once the Item entity and repository are in.
+        </p>
     </section>
 </main>
 </body>

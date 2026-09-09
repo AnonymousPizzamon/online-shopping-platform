@@ -15,4 +15,6 @@
 - [ ] Branched off the latest `main`
 - [ ] `./mvnw verify` passes locally
 - [ ] No secrets, `.env` files, or `target/` output committed
+- [ ] Money uses `BigDecimal` (no `double`/`float`)
+- [ ] No REST/JSON endpoint or frontend build step added
 - [ ] Reviewed by at least one teammate

@@ -2,7 +2,7 @@
 
 CS 3773 (Software Engineering) — Fall 2026, Team 9. Online shopping web application.
 
-**Stack:** Java 21, Spring Boot (Web, Thymeleaf, Security, Data JPA, Validation), PostgreSQL 16, Docker Compose. Tests run against in-memory H2.
+**Stack:** Java 21, Spring Boot 4.1 (Web, Thymeleaf, Security, Data JPA, Validation), Bootstrap 5 via CDN, PostgreSQL 16, Docker Compose, deployed to AWS. One codebase, one build, one deploy.
 
 ---
 
@@ -113,7 +113,18 @@ git merge main          # resolve conflicts here, not in the PR
 - Run `./mvnw verify` before pushing; CI runs the same command on every PR.
 - Do not force-push to `main`.
 
-## 5. Ownership
+## 5. Project conventions
+
+Locked in Week 1. These are not style preferences — breaking them causes rework.
+
+- **Money is `BigDecimal`, never `double` or `float`.** Floating point produces wrong totals, and the 8.25% tax has to be exact.
+- **Item images go in `src/main/resources/static/images/`.** The database stores only the filename; the admin form takes a filename or a URL string. No file-upload handling.
+- **Postgres in Docker from day one.** No swapping in a different database for local work — dialect differences only surface at integration.
+- **`docker compose up --build` is the whole setup on a new machine.** If it takes more than that, fix the compose file.
+- **Server-rendered Thymeleaf only.** No REST API layer, no JWT, no npm, no separate frontend build. Controllers return pages.
+- **Bootstrap 5 comes from the CDN** (`fragments/layout.html`). Prefer a Bootstrap utility class over new CSS; `static/css/app.css` is for the few overrides that Bootstrap can't express.
+
+## 6. Ownership
 
 | Area | Owner |
 |------|-------|
@@ -124,7 +135,7 @@ git merge main          # resolve conflicts here, not in the PR
 | QA / merge coordination | |
 | Scrum Master | rotates weekly |
 
-## 6. Layout
+## 7. Layout
 
 ```
 src/main/java/edu/utsa/cs3773/shoppingwebappteam9/
@@ -134,7 +145,8 @@ src/main/java/edu/utsa/cs3773/shoppingwebappteam9/
 src/main/resources/
   application.properties      dev config; Docker overrides datasource via env vars
   templates/                  Thymeleaf views (fragments/layout.html is the shell)
-  static/css/                 stylesheets
+  static/css/app.css          overrides on top of Bootstrap
+  static/images/              item images, referenced by filename
 src/test/                     tests, H2-backed
 .github/workflows/ci.yml      build + test on every push and PR
 compose.yaml                  app + Postgres
@@ -142,7 +154,7 @@ Dockerfile                    multi-stage build (JDK 21 build, JRE 21 runtime)
 TeamDocs/                     team plan, tech stack, role docs
 ```
 
-## 7. Configuration
+## 8. Configuration
 
 Datasource settings in `application.properties` point at `localhost` for IDE runs. Compose overrides them with `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`, so the same build works in both places.
 

@@ -1,77 +1,14 @@
-:root {
-    --bg: #ffffff;
-    --fg: #1a1a1a;
-    --muted: #6b7280;
-    --line: #e5e7eb;
-    --accent: #1d4ed8;
+/* Project overrides on top of Bootstrap 5 (loaded from CDN in fragments/layout.html).
+   Keep this file small — reach for a Bootstrap utility class before adding CSS here. */
+
+.navbar .btn-link.nav-link {
+    padding-top: 0;
+    padding-bottom: 0;
+    border: 0;
+    vertical-align: baseline;
 }
 
-* { box-sizing: border-box; }
-
-body {
-    margin: 0;
-    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-    color: var(--fg);
-    background: var(--bg);
-}
-
-.site-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 1.5rem;
-    border-bottom: 1px solid var(--line);
-}
-
-.brand { font-weight: 600; font-size: 1.1rem; text-decoration: none; color: var(--fg); }
-
-nav { display: flex; align-items: center; gap: 1rem; }
-nav a { color: var(--accent); text-decoration: none; }
-nav a:hover { text-decoration: underline; }
-
-.nav-user { display: flex; align-items: center; gap: .75rem; }
-.inline { display: inline; margin: 0; }
-
-.link-button {
-    background: none;
-    border: none;
-    padding: 0;
-    font: inherit;
-    color: var(--accent);
-    cursor: pointer;
-}
-.link-button:hover { text-decoration: underline; }
-
-main { max-width: 60rem; margin: 0 auto; padding: 2rem 1.5rem; }
-
-h1 { margin-top: 0; }
-
-.stack { display: flex; flex-direction: column; gap: 1rem; max-width: 22rem; }
-.stack label { display: flex; flex-direction: column; gap: .25rem; font-size: .9rem; }
-.stack input {
-    padding: .5rem;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    font: inherit;
-}
-.stack button {
-    padding: .55rem 1rem;
-    border: none;
-    border-radius: 4px;
-    background: var(--accent);
-    color: #fff;
-    font: inherit;
-    cursor: pointer;
-}
-
-.muted { color: var(--muted); }
-.error { color: #b91c1c; }
-.notice { color: #065f46; }
-
-.site-footer {
-    border-top: 1px solid var(--line);
-    padding: 1rem 1.5rem;
-    color: var(--muted);
-    font-size: .875rem;
+.card-img-top {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
 }

@@ -36,3 +36,13 @@ build/
 .claude/
 .env
 *.log
+
+### Terraform ###
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+# .terraform.lock.hcl is intentionally NOT ignored — it pins provider
+# versions so everyone plans against the same ones.

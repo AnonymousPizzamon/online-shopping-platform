@@ -23,12 +23,16 @@ git clone https://github.com/Software-Engineering1-project/ShoppingWebAppTeam9.g
 cd ShoppingWebAppTeam9
 ```
 
-Set your commit identity inside the repo (once):
+Two one-time commands inside the repo:
 
 ```bash
 git config user.name  "Your Name"
 git config user.email "your-github-email@example.com"
+
+git config core.hooksPath .githooks
 ```
+
+The second one enables a pre-push hook that refuses direct pushes to `main`. Everyone runs it — the repo is private on a free plan, so GitHub itself will not block those pushes, and this hook is what stops the accidental ones. A CI job also flags any commit that reaches `main` without a pull request.
 
 ## 3. Running the app
 
@@ -195,7 +199,8 @@ src/main/resources/
   static/images/              item images, referenced by filename
 src/test/                     tests; TestcontainersConfiguration starts real Postgres
 docs/adr/                     architecture decision records
-.github/workflows/ci.yml      build + test on every push and PR
+.github/workflows/           CI, plus the guard that flags direct pushes to main
+.githooks/pre-push            blocks direct pushes to main (enable with core.hooksPath)
 compose.yaml                  app + Postgres
 Dockerfile                    multi-stage build (JDK 21 build, JRE 21 runtime)
 TeamDocs/                     team plan, tech stack, role docs

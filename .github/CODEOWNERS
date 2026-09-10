@@ -9,7 +9,7 @@
 # ---------------------------------------------------------------------------
 # Default — anything not claimed below is integration work, so it goes to QA
 # ---------------------------------------------------------------------------
-*                                               @nicdoescomp
+*                                               @nicdoescomp @AnonymousPizzamon
 
 # ---------------------------------------------------------------------------
 # R1 — User accounts + auth · Emily
@@ -60,6 +60,6 @@
 # Shared shell: frozen after Week 2, changes go through Nicc.
 # Listed last so these rules win over the per-area rules above.
 # ---------------------------------------------------------------------------
-/src/main/resources/templates/fragments/        @nicdoescomp
-/src/main/resources/static/css/                 @nicdoescomp
-/src/test/                                      @nicdoescomp
+/src/main/resources/templates/fragments/        @nicdoescomp @AnonymousPizzamon
+/src/main/resources/static/css/                 @nicdoescomp @AnonymousPizzamon
+/src/test/                                      @nicdoescomp @AnonymousPizzamon

@@ -1,0 +1,27 @@
+#!/bin/sh
+#
+# Refuses a direct push to main. Enable once per clone with:
+#
+#     git config core.hooksPath .githooks
+#
+# Bypassable with --no-verify, which is the point: it stops accidents,
+# not deliberate acts.
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+    if [ "$remote_ref" = "refs/heads/main" ]; then
+        echo ""
+        echo "  Direct pushes to main are blocked."
+        echo ""
+        echo "  main only changes through a reviewed pull request."
+        echo "  Move your work to a branch:"
+        echo ""
+        echo "    git checkout -b feat/what-you-are-doing"
+        echo "    git push -u origin feat/what-you-are-doing"
+        echo ""
+        echo "  Then open the PR on GitHub."
+        echo ""
+        exit 1
+    fi
+done
+
+exit 0

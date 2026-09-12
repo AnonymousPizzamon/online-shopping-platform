@@ -20,6 +20,16 @@
  * everything downstream is Alden's. {@code OrderService} lives here, never in
  * {@code checkout/}.
  *
+ * <p><b>{@code placeOrder} decrements stock.</b> Decision D1 — it reduces
+ * {@code items.quantity} by the ordered amount. Checkout does not decrement;
+ * if both sides do it, every order removes stock twice.
+ *
+ * <p>Check each line against available quantity first, and if one is short,
+ * fail without writing anything — {@code checkout/} (R3) owns showing that to
+ * the customer. <b>Quantity must never go negative.</b> Keep the check, the
+ * inserts and the decrement in one {@code @Transactional} method so a failure
+ * part-way through can't leave stock taken with no order to show for it.
+ *
  * <p><b>Boundary with {@code admin/} (R4, Figgy):</b> this package <i>stores</i>
  * orders; Figgy <i>displays</i> them. Currently-placed orders (A6) and order
  * history (A7) are admin screens that read these rows. A7 must sort by order

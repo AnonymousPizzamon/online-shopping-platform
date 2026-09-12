@@ -13,7 +13,7 @@ others are lookups — go to them when the question comes up, not before.
 |----------|---------|------------------|
 | **This README** | Setup, git workflow, who owns what, what to build | Once, now |
 | [`TeamDocs/TEAM_PLAN.md`](TeamDocs/TEAM_PLAN.md) | The schedule — what happens each week, who does it | Once, then at the start of each sprint |
-| [`TeamDocs/SCHEMA.md`](TeamDocs/SCHEMA.md) | The database tables, and **six open decisions** | Once — reply to the decisions, then only when the data model comes up |
+| [`TeamDocs/SCHEMA.md`](TeamDocs/SCHEMA.md) | The database tables, and **five open decisions** | Once — reply to the decisions, then only when the data model comes up |
 | [`TeamDocs/CONTRACTS.md`](TeamDocs/CONTRACTS.md) | Which names you may invent vs. which are fixed | Look up while coding |
 | `templates/README.md` | What to call a new page | When adding a template |
 | `package-info.java` in each folder | Who owns this folder, what it must do | When you open an unfamiliar folder |
@@ -210,7 +210,9 @@ So "who owns order placement?" is settled by asking who owns `placeOrder` — on
 
 Template filenames carry that same split — `checkout-*` is Amir's, `order-*` is Alden's, and CODEOWNERS routes reviews by that prefix. Rules are in [`templates/README.md`](src/main/resources/templates/README.md); check it before naming a page.
 
-**The database schema is not agreed yet.** A proposal is in [`TeamDocs/SCHEMA.md`](TeamDocs/SCHEMA.md) — **replies due end of day Friday, Sep 18.** Read it before you write your first query, because every area depends on it. It ends with six open decisions; two of them (does placing an order reduce stock, and can an anonymous visitor hold a cart) block other people's work.
+**The database schema is not agreed yet.** A proposal is in [`TeamDocs/SCHEMA.md`](TeamDocs/SCHEMA.md) — **replies due end of day Friday, Sep 18.** Read it before you write your first query, because every area depends on it. It ends with five open decisions; one of them — can an anonymous visitor hold a cart — still blocks other people's work, because it touches Emily's `SecurityConfig` and Amir's cart at once.
+
+**Decided:** placing an order reduces `items.quantity`, inside `placeOrder`, in the same transaction as the order insert. Checkout does not decrement. Detail is in the `checkout/` and `order/` package docs.
 
 The schema is owned by the whole team. Alden writes the JPA entity classes that express it, so changes get announced to everyone *and* reviewed by Alden.
 

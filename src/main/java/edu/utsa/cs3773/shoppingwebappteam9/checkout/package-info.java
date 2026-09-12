@@ -16,6 +16,19 @@
  * order, the confirmation page — is Alden's. {@code OrderService} does not
  * belong in this package.
  *
+ * <p><b>Stock: don't decrement it here.</b> Decision D1 — placing an order
+ * reduces {@code items.quantity}, and that happens <i>inside</i> {@code
+ * placeOrder}, in the same transaction as the order insert. If checkout
+ * decrements too, every order removes stock twice.
+ *
+ * <p><b>If stock is short, {@code placeOrder} fails and writes nothing.</b>
+ * Show the customer which item ran out and leave the cart intact so they can
+ * adjust — not a stack trace. This isn't about two shoppers racing; it is
+ * that Figgy can lower an item's quantity (A2) while it sits in a cart, and
+ * that ordering an item down to zero and ordering it again would otherwise
+ * push {@code quantity} negative. Nicc tests both (Week 8 edge cases:
+ * out-of-stock items, zero and negative quantities).
+ *
  * <p><b>Not in scope:</b> no payment processing, no shipping or addresses.
  * The order is placed, not paid for.
  *

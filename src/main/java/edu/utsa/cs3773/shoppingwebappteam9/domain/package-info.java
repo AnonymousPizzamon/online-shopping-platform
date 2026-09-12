@@ -6,7 +6,7 @@
  * writes them rather than five.
  *
  * <p><b>The schema is not agreed yet.</b> The proposal — columns, types, and
- * six open decisions — is in {@code TeamDocs/SCHEMA.md}. Read and reply there
+ * five open decisions — is in {@code TeamDocs/SCHEMA.md}. Read and reply there
  * before writing a query against these classes.
  *
  * <p>The <i>schema</i> these express is owned by the whole team, so changes

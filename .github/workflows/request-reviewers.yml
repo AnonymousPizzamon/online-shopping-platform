@@ -39,15 +39,34 @@ jobs:
           grep -vxF "$AUTHOR" all-owners.txt > owners.txt || true
 
           echo "Owners matched: $(tr '\n' ' ' < all-owners.txt)"
-          echo "To request (author removed): $(tr '\n' ' ' < owners.txt)"
+
+          # Skip anyone already on the PR. Without this the synchronize
+          # trigger re-requests every owner on every push, so a reviewer who
+          # already approved gets pinged again for a typo fix -- which trains
+          # people to ignore the notifications.
+          : > skip.txt
+          gh api "repos/${{ github.repository }}/pulls/$PR/requested_reviewers" \
+            --jq '.users[].login' >> skip.txt 2>/dev/null || true
+          gh api "repos/${{ github.repository }}/pulls/$PR/reviews" \
+            --paginate --jq '.[].user.login' >> skip.txt 2>/dev/null || true
+          sort -u skip.txt | grep -v '^$' > skip-clean.txt || true
+
+          if [ -s skip-clean.txt ]; then
+            grep -vxFf skip-clean.txt owners.txt > to-request.txt || true
+          else
+            cp owners.txt to-request.txt
+          fi
+
+          echo "Already requested or reviewed: $(tr '\n' ' ' < skip-clean.txt)"
+          echo "To request now: $(tr '\n' ' ' < to-request.txt)"
 
       - name: Add them as reviewers
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: |
-          if [ ! -s owners.txt ]; then
-            echo "Nobody to request."
+          if [ ! -s to-request.txt ]; then
+            echo "Nobody new to request -- every owner is already on this PR."
             exit 0
           fi
 
@@ -64,8 +83,8 @@ jobs:
               echo "  COULD NOT request $user"
               failed="$failed $user"
             fi
-          done < owners.txt
+          done < to-request.txt
 
           if [ -n "$failed" ]; then
-            echo "::warning::Could not request:$failed -- usually means the account lacks write access (GitHub rejects review requests for users who cannot be assigned). Check Settings -> Collaborators and teams. Users already requested also land here and are harmless."
+            echo "::warning::Could not request:$failed -- people already on the PR are filtered out before this point, so this almost certainly means the account lacks write access. GitHub rejects review requests for users who cannot be assigned. Check Settings -> Collaborators and teams."
           fi

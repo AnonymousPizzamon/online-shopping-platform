@@ -14,6 +14,12 @@
  * them with a JPA-backed {@code UserDetailsService} once {@code domain.User}
  * exists (R5, Alden).
  *
+ * <p><b>{@code AuthController} already serves {@code /login} and {@code
+ * /account}.</b> It started in {@code web/HomeController} and was moved here
+ * before the sprint so you would not have to edit a shared file to build R1.
+ * It is scaffolding — rename it, split it, throw it away. Everything in this
+ * package is yours, so no other owner has to approve.
+ *
  * <p>Not yours? Changes here auto-request Emily for review via {@code
  * .github/CODEOWNERS}. Ask her before editing — after the Week 2 freeze these
  * files are owner-only. See the Ownership section of the README.

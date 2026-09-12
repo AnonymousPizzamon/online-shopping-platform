@@ -18,8 +18,9 @@ others are lookups — go to them when the question comes up, not before.
 | `templates/README.md` | What to call a new page | When adding a template |
 | `package-info.java` in each folder | Who owns this folder, what it must do | When you open an unfamiliar folder |
 
-`TeamDocs/*.pdf` are the Week 1 submissions, kept as a record. `TEAM_PLAN.md`
-supersedes `TEAM_PLAN_1.pdf`.
+`TeamDocs/SCRUM_MASTER_ROLE.pdf` and `TECH_STACK.pdf` are Week 1 submissions,
+kept as a record. The Week 1 plan PDF was removed once `TEAM_PLAN.md` replaced
+it — it is still in git history if the submitted version is ever needed.
 
 ---
 
@@ -289,7 +290,7 @@ as a crash. Order number, line items, total, link home. It stays small.
 | Nov 1 | Feature freeze. No new features. |
 | Nov 9 | Demo, 15 minutes, every member presents their own section. |
 
-Full week-by-week plan, role detail, and grading breakdown: [`TeamDocs/TEAM_PLAN_1.pdf`](TeamDocs/TEAM_PLAN_1.pdf).
+Full week-by-week plan, role detail, and grading breakdown: [`TeamDocs/TEAM_PLAN.md`](TeamDocs/TEAM_PLAN.md).
 
 ## 8. Layout
 

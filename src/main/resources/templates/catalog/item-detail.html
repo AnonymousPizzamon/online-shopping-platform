@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${item.name}, ~{::main})}" lang="en">
+<body>
+<main class="container flex-grow-1 py-4">
+    <!-- This page receives one active Item from CatalogController. -->
+    <a th:href="@{/}" class="link-secondary">&larr; Back to catalog</a>
+    <div class="row g-4 mt-1">
+        <div class="col-md-6">
+            <img class="img-fluid rounded border" th:src="@{'/images/' + ${item.imageFile}}"
+                 th:alt="${item.name}">
+        </div>
+        <div class="col-md-6">
+            <h1 th:text="${item.name}">Item</h1>
+            <p class="lead" th:text="${item.description}">Description</p>
+            <p class="fs-4 fw-semibold">
+                <span th:if="${item.onSale}" class="text-secondary text-decoration-line-through me-2"
+                      th:text="'$' + ${#numbers.formatDecimal(item.price, 1, 2)}">$0.00</span>
+                <span th:classappend="${item.onSale} ? 'text-danger' : ''"
+                      th:text="'$' + ${#numbers.formatDecimal(item.effectivePrice, 1, 2)}">$0.00</span>
+            </p>
+            <p th:if="${item.available}"><span class="badge text-bg-success">In stock</span>
+                <span th:text="${item.availableQuantity} + ' available'">1 available</span></p>
+            <p th:unless="${item.available}"><span class="badge text-bg-secondary">Out of stock</span></p>
+        </div>
+    </div>
+</main>
+</body>
+</html>

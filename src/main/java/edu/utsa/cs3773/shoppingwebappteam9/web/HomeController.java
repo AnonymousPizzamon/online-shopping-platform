@@ -18,6 +18,11 @@ public class HomeController {
         return "login";
     }
 
+    @GetMapping("/register")
+    public String register() {
+        return "register";
+    }
+
     @GetMapping("/account")
     public String account() {
         return "account";

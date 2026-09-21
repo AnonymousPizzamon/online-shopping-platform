@@ -4,6 +4,24 @@ CS 3773 (Software Engineering) — Fall 2026, Team 9. Online shopping web applic
 
 **Stack:** Java 21, Spring Boot 4.1 (Web, Thymeleaf, Security, Data JPA, Validation), Bootstrap 5 via CDN, PostgreSQL 16, Docker Compose, deployed to AWS. One codebase, one build, one deploy.
 
+### Which document is which
+
+**Read this README once.** It is the only one you need front to back. The
+others are lookups — go to them when the question comes up, not before.
+
+| Document | Purpose | When you read it |
+|----------|---------|------------------|
+| **This README** | Setup, git workflow, who owns what, what to build | Once, now |
+| [`TeamDocs/TEAM_PLAN.md`](TeamDocs/TEAM_PLAN.md) | The schedule — what happens each week, who does it | Once, then at the start of each sprint |
+| [`TeamDocs/SCHEMA.md`](TeamDocs/SCHEMA.md) | The database tables, and **five open decisions** | Once — reply to the decisions, then only when the data model comes up |
+| [`TeamDocs/CONTRACTS.md`](TeamDocs/CONTRACTS.md) | Which names you may invent vs. which are fixed | Look up while coding |
+| `templates/README.md` | What to call a new page | When adding a template |
+| `package-info.java` in each folder | Who owns this folder, what it must do | When you open an unfamiliar folder |
+
+`TeamDocs/SCRUM_MASTER_ROLE.pdf` and `TECH_STACK.pdf` are Week 1 submissions,
+kept as a record. The Week 1 plan PDF was removed once `TEAM_PLAN.md` replaced
+it — it is still in git history if the submitted version is ever needed.
+
 ---
 
 ## 1. Prerequisites
@@ -160,20 +178,109 @@ Locked in Week 1. These are not style preferences — breaking them causes rewor
 
 ## 7. Ownership
 
+> **Before you write your first class, read [`TeamDocs/CONTRACTS.md`](TeamDocs/CONTRACTS.md).**
+> This section says which *files* are yours. That one says which *names* are
+> yours to invent and which are contracts other people's code depends on —
+> entity fields, URL prefixes, the layout fragment, method seams.
+
 Roles are fixed for the whole project. Only Scrum Master rotates, weekly — whoever is SM that week still does their normal work, plus runs standups and keeps the board current.
 
 | Role | Area | Owner | Files after the Week 2 freeze |
 |------|------|-------|-------------------------------|
-| R1 | User accounts + auth | Emily | Auth pages — owner only |
-| R2 | Items / catalog + search | Max | Catalog and search pages — owner only |
-| R3 | Cart & checkout | Amir | Cart and checkout pages — owner only |
-| R4 | Admin backend | Figgy | Admin pages — owner only |
-| R5 | Cloud / infra | Alden | CI, deploy config, env files — owner only |
-| R6 | QA / testing + integration | Nicc | Layout, nav, global CSS, routing — **frozen**, changes go through Nicc |
+| R1 | User accounts + auth | Emily · `@emilymonge` | Auth pages — owner only |
+| R2 | Items / catalog + search | Max · `@Maxsav7` | Catalog and search pages — owner only |
+| R3 | Cart & checkout | Amir · `@zoeeeyyy` | Cart and checkout pages — owner only |
+| R4 | Admin backend | Figgy · `@RFigueroa7410` | Admin pages — owner only |
+| R5 | Cloud / infra, plus shared entities + order persistence | Alden · `@AnonymousPizzamon` | CI, deploy config, env files, entity classes, order confirmation — owner only |
+| R6 | QA / testing + integration | Nicc · `@nicdoescomp` | Layout, nav, global CSS, routing — **frozen**, changes go through Nicc |
 
-The database schema is owned by the whole team: it was agreed in Week 1, and changes get announced to everyone.
+**Where cart hands off to orders.** Both R3 and R5 were written down as owning "order placement and persistence." That phrase is ambiguous — *placement* can mean the checkout flow that produces an order, or the code that creates and stores it — so the split is defined by a method signature instead of by words:
+
+```java
+// order/OrderService.java — owned by Alden (R5)
+Order placeOrder(Cart cart, User customer, DiscountCode discount);
+```
+
+**Amir (R3)** owns everything up to and including the call: the cart view, the checkout flow, quantity edits, subtotal, 8.25% sales tax, discount code validation and the discounted amounts shown, sale price display, and the form that submits. His code builds the arguments and calls `placeOrder`.
+
+**Alden (R5)** owns `placeOrder` itself and everything downstream: the `domain/` entity classes and seed data, writing the order and its line items to the database, and the confirmation page the customer lands on (C5).
+
+So "who owns order placement?" is settled by asking who owns `placeOrder` — one method, one owner. `OrderService` lives in `order/`, never in `checkout/`; that is what keeps the CODEOWNERS rules matching the actual split.
+
+**Alden stores orders; Figgy displays them.** The order history requirement (A7) and the current-orders view (A6) are *admin* features — they read Alden's `Order` and `OrderItem` rows and render them under `templates/admin/`. There is no customer-facing order history in the project description, so nobody is building one. Sorting by date, customer, and dollar total is Figgy's, but it needs Alden's entities to carry an order date, a customer reference, and a total — agree those fields before either of you starts.
+
+Template filenames carry that same split — `checkout-*` is Amir's, `order-*` is Alden's, and CODEOWNERS routes reviews by that prefix. Rules are in [`templates/README.md`](src/main/resources/templates/README.md); check it before naming a page.
+
+**The database schema is not agreed yet.** A proposal is in [`TeamDocs/SCHEMA.md`](TeamDocs/SCHEMA.md) — **replies due end of day Friday, Sep 18.** Read it before you write your first query, because every area depends on it. It ends with five open decisions; one of them — can an anonymous visitor hold a cart — still blocks other people's work, because it touches Emily's `SecurityConfig` and Amir's cart at once.
+
+**Decided:** placing an order reduces `items.quantity`, inside `placeOrder`, in the same transaction as the order insert. Checkout does not decrement. Detail is in the `checkout/` and `order/` package docs.
+
+The schema is owned by the whole team. Alden writes the JPA entity classes that express it, so changes get announced to everyone *and* reviewed by Alden.
 
 Two coordination points worth remembering: discount codes and sale items are created in Figgy's admin and consumed in Amir's cart, so those two data shapes have to match; and Max and Amir carry the most surface area, so spare capacity goes to helping them, not to new scope.
+
+### Requirements → owner
+
+Every bullet from the project description, and who owns it. Functionality is
+30% of the grade, marked from a checklist with **roughly equal weight per
+item** — so a missed bullet costs the same whether it was hard or trivial.
+Build these, and stop.
+
+| # | Requirement | Owner |
+|---|-------------|-------|
+| **Users** | | |
+| U1 | Register for an account | R1 Emily |
+| U2 | Change account information (name etc.) | R1 Emily |
+| **Items** | | |
+| I1 | Items have images | R2 Max (show) · R4 Figgy (set) |
+| I2 | Items have price | R2 Max (show) · R4 Figgy (set) |
+| I3 | Available quantity **on the main sale page, not the detail page** | R2 Max |
+| I4 | Add new items | R4 Figgy |
+| **Search** | | |
+| S1 | Search by item / description | R2 Max |
+| S2 | Sort by price | R2 Max |
+| S3 | Sort by availability | R2 Max |
+| **Cart** | | |
+| C1 | Show items in cart | R3 Amir |
+| C2 | Calculate tax at 8.25% | R3 Amir |
+| C3 | Show discount codes and the amount discounted | R3 Amir |
+| C4 | Indicate when a price is a sale price | R3 Amir |
+| C5 | Show order summary and allow the order to be placed | R3 Amir (summary) → R5 Alden (`placeOrder`) |
+| **Admin** | | |
+| A1 | A dedicated admin UI | R4 Figgy |
+| A2 | Modify all items | R4 Figgy |
+| A3 | Create discount codes — **must reflect into the cart** | R4 Figgy → R3 Amir |
+| A4 | Create sale items — **must reflect into the cart** | R4 Figgy → R3 Amir |
+| A5 | Modify users | R4 Figgy (coordinate with R1) |
+| A6 | Show currently placed orders | R4 Figgy (reads R5 data) |
+| A7 | Order history, sortable by date / customer / dollar size | R4 Figgy (reads R5 data) |
+| **Cross-cutting** | | |
+| X1 | Database driven | R5 Alden |
+| X2 | Intuitive, responsive UI; color scheme (20% of grade) | R6 Nicc + everyone |
+
+Bonus, not required: cloud hosting (R5, already done), mobile-friendly layout
+(R6), and anything the team adds to stand out.
+
+### Not in scope — do not build
+
+The description never asks for these. Each one is unpaid work that costs time
+the checklist won't reward:
+
+- **Payment processing.** Orders are placed, not paid for.
+- **Shipping, addresses, delivery.**
+- **A customer-facing order history page.** Order history is an *admin*
+  requirement (A7). Customers are only required to register, edit their
+  account, and place an order.
+- Email or notifications, product reviews, wishlists, file uploads (item
+  images are referenced by filename), a REST API, or a separate frontend.
+
+If you think something here is genuinely needed, raise it with the team before
+writing it — bonus points exist, but only after every row above is green.
+
+**The one deliberate exception** is a minimal order confirmation page (R5).
+No checklist item asks for it — C5's "summary of order" is the checkout screen
+*before* placing — but a POST has to land somewhere, and an empty cart reads
+as a crash. Order number, line items, total, link home. It stays small.
 
 ### Dates that matter
 
@@ -183,19 +290,27 @@ Two coordination points worth remembering: discount codes and sale items are cre
 | Nov 1 | Feature freeze. No new features. |
 | Nov 9 | Demo, 15 minutes, every member presents their own section. |
 
-Full week-by-week plan, role detail, and grading breakdown: [`TeamDocs/TEAM_PLAN_1.pdf`](TeamDocs/TEAM_PLAN_1.pdf).
+Full week-by-week plan, role detail, and grading breakdown: [`TeamDocs/TEAM_PLAN.md`](TeamDocs/TEAM_PLAN.md).
 
 ## 8. Layout
 
 ```
 src/main/java/edu/utsa/cs3773/shoppingwebappteam9/
   ShopApplication.java        entry point
-  config/                     Spring Security and app configuration
-  web/                        controllers and view advice
+  auth/                       registration, login, account      R1  Emily
+  catalog/                    item listing, detail, search      R2  Max
+  cart/                       quantities, subtotal, sale price  R3  Amir
+  checkout/                   discounts, 8.25% tax, submit      R3  Amir
+  admin/                      item mgmt, sales, discount codes  R4  Figgy
+  domain/                     shared JPA entities               R5  Alden
+  order/                      placement, persistence, history   R5  Alden
+  config/                     SecurityConfig is Emily's; rest shared
+  web/                        cross-cutting glue only           shared
 src/main/resources/
   application.properties      dev config; Docker overrides datasource via env vars
-  templates/                  Thymeleaf views (fragments/layout.html is the shell)
-  static/css/app.css          overrides on top of Bootstrap
+  data.sql                    seed data                         R5  Alden
+  templates/                  Thymeleaf views — see templates/README.md
+  static/css/app.css          overrides on top of Bootstrap — frozen, R6
   static/images/              item images, referenced by filename
 src/test/                     tests; TestcontainersConfiguration starts real Postgres
 docs/adr/                     architecture decision records

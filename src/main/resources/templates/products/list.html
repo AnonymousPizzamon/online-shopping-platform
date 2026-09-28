@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Browse products', ~{::main})}" lang="en">
+<body>
+<main class="container flex-grow-1 py-4">
+    <h1 class="h2 mb-4">Shop all products</h1>
+
+    <div th:if="${#lists.isEmpty(products)}" class="text-secondary">
+        No products yet. <a th:href="@{/seller/listings/new}">Be the first to list something</a>.
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3" th:unless="${#lists.isEmpty(products)}">
+        <div class="col" th:each="product : ${products}">
+            <a th:href="@{'/products/' + ${product.id}}" class="text-decoration-none text-body">
+                <div class="card h-100">
+                    <img th:if="${product.primaryImage}" th:src="@{'/uploads/' + ${product.primaryImage.filePath}}"
+                         class="card-img-top" alt="Product photo">
+                    <div th:unless="${product.primaryImage}"
+                         class="card-img-top bg-light d-flex align-items-center justify-content-center">
+                        <span class="text-secondary">No photo</span>
+                    </div>
+                    <div class="card-body">
+                        <h2 class="card-title h6" th:text="${product.title}">Title</h2>
+                        <p class="card-text fw-semibold"
+                           th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 2)}">$0.00</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

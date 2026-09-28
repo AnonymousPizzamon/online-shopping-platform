@@ -14,7 +14,8 @@ RUN ./mvnw -B -q clean package -DskipTests
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 
-RUN useradd --system --create-home --shell /usr/sbin/nologin spring
+RUN useradd --system --create-home --shell /usr/sbin/nologin spring \
+    && mkdir -p /app/uploads && chown spring /app/uploads
 USER spring
 
 COPY --from=build /workspace/target/*.jar app.jar

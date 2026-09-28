@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Orders', ~{::main})}" lang="en">
+<body>
+<main class="container flex-grow-1 py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h1 class="h2 mb-0">Orders</h1>
+        <a th:href="@{/seller/listings/new}" class="btn btn-primary btn-sm">+ New listing</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" role="alert" th:text="${successMessage}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+        <ul class="nav nav-tabs flex-grow-1">
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${status == 'open'} ? 'active'"
+                   th:href="@{/seller/orders(status='open', sort=${sort})}">
+                    Open <span class="badge rounded-pill text-bg-primary ms-1" th:text="${openCount}">0</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${status == 'completed'} ? 'active'"
+                   th:href="@{/seller/orders(status='completed', sort=${sort})}">
+                    Completed <span class="badge rounded-pill text-bg-secondary ms-1" th:text="${completedCount}">0</span>
+                </a>
+            </li>
+        </ul>
+
+        <form th:action="@{/seller/orders}" method="get" class="d-flex align-items-center gap-2">
+            <input type="hidden" name="status" th:value="${status}">
+            <label for="sort" class="form-label mb-0 small text-secondary text-nowrap">Sort by</label>
+            <select id="sort" name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="newest" th:selected="${sort == 'newest'}">Newest first</option>
+                <option value="oldest" th:selected="${sort == 'oldest'}">Oldest first</option>
+            </select>
+            <noscript><button type="submit" class="btn btn-sm btn-outline-secondary">Apply</button></noscript>
+        </form>
+    </div>
+
+    <div th:if="${#lists.isEmpty(orders)}" class="text-secondary py-4">
+        <span th:if="${status == 'open'}">No open orders right now. New orders will show up here.</span>
+        <span th:unless="${status == 'open'}">No completed orders yet.</span>
+    </div>
+
+    <div class="d-flex flex-column gap-3" th:unless="${#lists.isEmpty(orders)}">
+        <div class="card" th:each="order : ${orders}">
+            <div class="card-body d-flex flex-wrap gap-3 align-items-center">
+                <img th:if="${order.product.primaryImage}"
+                     th:src="@{'/uploads/' + ${order.product.primaryImage.filePath}}"
+                     class="rounded border" style="width: 80px; height: 80px; object-fit: cover;" alt="Product photo">
+                <div th:unless="${order.product.primaryImage}"
+                     class="bg-light rounded border d-flex align-items-center justify-content-center"
+                     style="width: 80px; height: 80px;">
+                    <span class="text-secondary small">No photo</span>
+                </div>
+
+                <div class="flex-grow-1">
+                    <div class="small text-secondary">
+                        Order #<span th:text="${order.id}">1</span>
+                        &middot; Ordered <span th:text="${#temporals.format(order.createdAt, 'MMM d, yyyy h:mm a')}">date</span>
+                        <span th:if="${order.completedAt}">
+                            &middot; Completed <span th:text="${#temporals.format(order.completedAt, 'MMM d, yyyy')}">date</span>
+                        </span>
+                    </div>
+                    <a class="fw-semibold text-decoration-none" th:href="@{'/products/' + ${order.product.id}}"
+                       th:text="${order.product.title}">Product</a>
+                    <div class="small">
+                        Qty <span th:text="${order.quantity}">1</span>
+                        <span th:if="${order.color}"> &middot; Color: <span th:text="${order.color}">Red</span></span>
+                    </div>
+                    <div class="small text-secondary">
+                        Buyer: <span th:text="${order.buyerName}">Name</span>
+                        (<span th:text="${order.buyerEmail}">email</span>)
+                    </div>
+                </div>
+
+                <div class="text-end">
+                    <div class="fw-bold mb-2" th:text="'$' + ${#numbers.formatDecimal(order.total, 1, 2)}">$0.00</div>
+                    <form th:if="${order.open}" th:action="@{'/seller/orders/' + ${order.id} + '/complete'}" method="post">
+                        <input type="hidden" name="sort" th:value="${sort}">
+                        <button type="submit" class="btn btn-success btn-sm">Mark as complete</button>
+                    </form>
+                    <form th:unless="${order.open}" th:action="@{'/seller/orders/' + ${order.id} + '/reopen'}" method="post">
+                        <input type="hidden" name="sort" th:value="${sort}">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">Move back to open</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('New listing', ~{::main})}" lang="en">
+<body>
+<main class="container flex-grow-1 py-4" style="max-width: 720px;">
+    <h1 class="h2 mb-4">Create a new listing</h1>
+
+    <form th:action="@{/seller/listings}" th:object="${productForm}" method="post" enctype="multipart/form-data">
+        <div class="mb-3">
+            <label class="form-label" for="title">Title</label>
+            <input type="text" class="form-control" id="title" th:field="*{title}"
+                   th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'"
+                   placeholder="e.g. Hand-thrown ceramic mug">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="description">Description</label>
+            <textarea class="form-control" id="description" rows="3" th:field="*{description}"
+                      placeholder="Tell buyers about your product"></textarea>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label" for="price">Price (USD)</label>
+                <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <input type="number" step="0.01" min="0" class="form-control" id="price" th:field="*{price}"
+                           th:classappend="${#fields.hasErrors('price')} ? 'is-invalid'">
+                </div>
+                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label" for="stock">Stock quantity</label>
+                <input type="number" min="0" class="form-control" id="stock" th:field="*{stock}"
+                       th:classappend="${#fields.hasErrors('stock')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('stock')}" th:errors="*{stock}"></div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Color options</label>
+            <div id="colorsContainer">
+                <div class="input-group mb-2">
+                    <input type="text" name="colors" class="form-control" placeholder="e.g. Red">
+                    <button type="button" class="btn btn-outline-danger remove-color-btn">Remove</button>
+                </div>
+            </div>
+            <button type="button" id="addColorBtn" class="btn btn-outline-secondary btn-sm">+ Add another color</button>
+            <div class="form-text">Add one entry per color/variant you offer. Leave blank if this product has no color options.</div>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label" for="images">Photos</label>
+            <input type="file" name="images" id="images" class="form-control" accept="image/*" multiple>
+            <div class="form-text">Select one or more photos. The first photo becomes the listing's main image.</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Publish listing</button>
+        <a th:href="@{/seller/listings}" class="btn btn-link">Cancel</a>
+    </form>
+
+    <script th:src="@{/js/seller.js}"></script>
+</main>
+</body>
+</html>

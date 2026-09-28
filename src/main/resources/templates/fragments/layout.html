@@ -30,19 +30,18 @@
                 </li>
             </ul>
 
-            <ul class="navbar-nav align-items-md-center">
-                <li class="nav-item" th:if="${currentUser}">
-                    <a class="nav-link" th:href="@{/account}" th:text="${currentUser}">user</a>
-                </li>
-                <li class="nav-item" th:if="${currentUser}">
-                    <form th:action="@{/logout}" method="post" class="d-inline">
-                        <button type="submit" class="btn btn-link nav-link">Sign out</button>
-                    </form>
-                </li>
-                <li class="nav-item" th:unless="${currentUser}">
-                    <a class="nav-link" th:href="@{/login}">Sign in</a>
-                </li>
-            </ul>
+            <div class="d-flex flex-wrap gap-2 align-items-center py-2 py-md-0">
+                <a class="btn btn-outline-secondary btn-sm" th:href="@{/products}">Browse Products</a>
+                <a class="text-secondary small text-decoration-none me-1" th:if="${currentUser}"
+                   th:href="@{/account}">Hi, <span th:text="${currentUser}">user</span></a>
+                <a class="btn btn-primary btn-sm" th:if="${isSeller}" th:href="@{/seller/listings}">My Listings</a>
+                <a class="btn btn-outline-secondary btn-sm" th:if="${isSeller}" th:href="@{/seller/orders}">Orders</a>
+                <form th:if="${currentUser}" th:action="@{/logout}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">Sign out</button>
+                </form>
+                <a class="btn btn-outline-secondary btn-sm" th:unless="${currentUser}" th:href="@{/login}">Sign in</a>
+                <a class="btn btn-primary btn-sm" th:unless="${currentUser}" th:href="@{/register}">Sell an item</a>
+            </div>
         </div>
     </div>
 </nav>

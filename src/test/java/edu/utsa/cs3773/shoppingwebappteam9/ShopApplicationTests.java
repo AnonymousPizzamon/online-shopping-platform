@@ -9,6 +9,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -58,6 +59,60 @@ class ShopApplicationTests {
     @WithMockUser(username = "shopper", roles = "USER")
     void adminAreaIsForbiddenForPlainUser() throws Exception {
         mockMvc.perform(get("/admin"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void productCatalogIsPublic() throws Exception {
+        mockMvc.perform(get("/products"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("products/list"));
+    }
+
+    @Test
+    void registerPageRenders() throws Exception {
+        mockMvc.perform(get("/register"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Create a seller account")));
+    }
+
+    @Test
+    void registeringCannotClaimADemoUsername() throws Exception {
+        mockMvc.perform(post("/register").with(csrf())
+                        .param("username", "admin")
+                        .param("email", "someone@example.com")
+                        .param("password", "secret1")
+                        .param("confirmPassword", "secret1"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("register"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("already taken")));
+    }
+
+    @Test
+    void registeredSellerCanSignInAndSeeSellerPages() throws Exception {
+        mockMvc.perform(post("/register").with(csrf())
+                        .param("username", "newseller")
+                        .param("email", "newseller@example.com")
+                        .param("password", "secret1")
+                        .param("confirmPassword", "secret1"))
+                .andExpect(redirectedUrl("/login?registered"));
+
+        mockMvc.perform(post("/login").with(csrf())
+                        .param("username", "newseller")
+                        .param("password", "secret1"))
+                .andExpect(redirectedUrl("/"));
+
+        mockMvc.perform(get("/seller/listings").with(user("newseller").roles("USER", "SELLER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("My Listings")));
+        mockMvc.perform(get("/seller/orders").with(user("newseller").roles("USER", "SELLER")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(username = "shopper", roles = "USER")
+    void sellerAreaIsForbiddenForNonSeller() throws Exception {
+        mockMvc.perform(get("/seller/listings"))
                 .andExpect(status().isForbidden());
     }
 

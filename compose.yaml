@@ -24,8 +24,12 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/shopdb
       SPRING_DATASOURCE_USERNAME: shop
       SPRING_DATASOURCE_PASSWORD: shop
+      APP_UPLOAD_DIR: /app/uploads
     ports:
       - "8080:8080"
+    volumes:
+      - uploads:/app/uploads
 
 volumes:
   pgdata:
+  uploads:

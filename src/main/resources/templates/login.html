@@ -12,6 +12,9 @@
                     <div th:if="${param.error}" class="alert alert-danger" role="alert">
                         Invalid username or password.
                     </div>
+                    <div th:if="${param.registered}" class="alert alert-success" role="alert">
+                        Account created! Please sign in.
+                    </div>
 
                     <form th:action="@{/login}" method="post">
                         <div class="mb-3">
@@ -27,7 +30,10 @@
                         <button class="btn btn-primary w-100" type="submit">Sign in</button>
                     </form>
 
-                    <p class="text-secondary small mt-3 mb-0">
+                    <p class="mt-3 mb-2 text-center">
+                        New seller? <a th:href="@{/register}">Create an account</a>
+                    </p>
+                    <p class="text-secondary small mb-0">
                         Demo accounts: <code>shopper</code> / <code>admin</code>,
                         password <code>password</code>.
                     </p>

@@ -25,8 +25,17 @@ public class CurrentUserAdvice {
 
     @ModelAttribute("isAdmin")
     public boolean isAdmin() {
+        return hasRole("ROLE_ADMIN");
+    }
+
+    @ModelAttribute("isSeller")
+    public boolean isSeller() {
+        return hasRole("ROLE_SELLER");
+    }
+
+    private static boolean hasRole(String role) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         return auth != null && auth.getAuthorities().stream()
-                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+                .anyMatch(a -> role.equals(a.getAuthority()));
     }
 }

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('My listings', ~{::main})}" lang="en">
+<body>
+<main class="container flex-grow-1 py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h1 class="h2 mb-0">My listings</h1>
+        <a th:href="@{/seller/listings/new}" class="btn btn-primary btn-sm">+ New listing</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" role="alert" th:text="${successMessage}"></div>
+
+    <div th:if="${#lists.isEmpty(products)}" class="text-secondary">
+        You haven't published any listings yet. <a th:href="@{/seller/listings/new}">Create your first one</a>.
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3" th:unless="${#lists.isEmpty(products)}">
+        <div class="col" th:each="product : ${products}">
+            <div class="card h-100">
+                <img th:if="${product.primaryImage}" th:src="@{'/uploads/' + ${product.primaryImage.filePath}}"
+                     class="card-img-top" alt="Product photo">
+                <div th:unless="${product.primaryImage}"
+                     class="card-img-top bg-light d-flex align-items-center justify-content-center">
+                    <span class="text-secondary">No photo</span>
+                </div>
+                <div class="card-body">
+                    <h2 class="card-title h6" th:text="${product.title}">Title</h2>
+                    <p class="card-text fw-semibold"
+                       th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 2)}">$0.00</p>
+                    <p class="card-text text-secondary small" th:text="${product.stock} + ' in stock'">Stock</p>
+                    <a th:href="@{'/products/' + ${product.id}}" class="btn btn-outline-secondary btn-sm">View in storefront</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

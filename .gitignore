@@ -36,3 +36,6 @@ build/
 .claude/
 .env
 *.log
+
+# Seller-uploaded product photos (local runs)
+uploads/

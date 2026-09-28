@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${product.title}, ~{::main})}" lang="en">
+<body>
+<main class="container flex-grow-1 py-4">
+    <a th:href="@{/products}" class="btn btn-link ps-0">&larr; Back to all products</a>
+
+    <div class="row mt-3">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <img th:if="${product.primaryImage}" th:src="@{'/uploads/' + ${product.primaryImage.filePath}}"
+                     id="mainImage" class="img-fluid rounded shadow-sm w-100"
+                     style="max-height: 420px; object-fit: cover;" alt="Product photo">
+                <div th:unless="${product.primaryImage}"
+                     class="bg-light d-flex align-items-center justify-content-center rounded" style="height: 420px;">
+                    <span class="text-secondary">No photo available</span>
+                </div>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <img th:each="image : ${product.images}" th:src="@{'/uploads/' + ${image.filePath}}"
+                     class="thumbnail-img rounded border"
+                     style="width: 72px; height: 72px; object-fit: cover; cursor: pointer;" alt="Thumbnail">
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <h1 class="h2" th:text="${product.title}">Title</h1>
+            <p class="fs-3 fw-bold text-primary"
+               th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 2)}">$0.00</p>
+
+            <p th:if="${product.description}" th:text="${product.description}" class="text-secondary">Description</p>
+
+            <div th:if="${!#lists.isEmpty(product.colors)}" class="mb-3">
+                <label class="form-label fw-semibold">Color</label>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button type="button" class="btn btn-sm color-option"
+                            th:each="color : ${product.colors}" th:text="${color.name}" th:data-color="${color.name}"
+                            th:classappend="${orderForm.color == color.name} ? 'btn-secondary active' : 'btn-outline-secondary'">Color</button>
+                </div>
+            </div>
+
+            <p class="small text-secondary" th:text="${product.stock} + ' in stock'">Stock</p>
+
+            <div th:if="${successMessage}" class="alert alert-success" role="alert" th:text="${successMessage}"></div>
+
+            <button th:if="${product.stock == 0}" class="btn btn-primary btn-lg" disabled>Out of stock</button>
+
+            <form th:unless="${product.stock == 0}" th:action="@{'/products/' + ${product.id} + '/orders'}"
+                  th:object="${orderForm}" method="post" class="card card-body">
+                <input type="hidden" id="orderColor" th:field="*{color}">
+
+                <div class="row">
+                    <div class="col-sm-8 mb-3">
+                        <label class="form-label" for="buyerName">Your name</label>
+                        <input type="text" class="form-control" id="buyerName" th:field="*{buyerName}"
+                               th:classappend="${#fields.hasErrors('buyerName')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('buyerName')}" th:errors="*{buyerName}"></div>
+                    </div>
+                    <div class="col-sm-4 mb-3">
+                        <label class="form-label" for="quantity">Quantity</label>
+                        <input type="number" min="1" th:max="${product.stock}" class="form-control" id="quantity"
+                               th:field="*{quantity}" th:classappend="${#fields.hasErrors('quantity')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="buyerEmail">Email</label>
+                    <input type="email" class="form-control" id="buyerEmail" th:field="*{buyerEmail}"
+                           th:classappend="${#fields.hasErrors('buyerEmail')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('buyerEmail')}" th:errors="*{buyerEmail}"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg">Buy it now</button>
+            </form>
+        </div>
+    </div>
+
+    <script th:src="@{/js/product-detail.js}"></script>
+</main>
+</body>
+</html>

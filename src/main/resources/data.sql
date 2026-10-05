@@ -1,0 +1,11 @@
+-- Seed data for local development. Owned by R5 (Alden).
+--
+-- Empty for now: the entity classes in domain/ don't exist yet, so there are
+-- no tables to seed.
+--
+-- BEFORE ADDING ROWS, set this in application.properties:
+--
+--     spring.jpa.defer-datasource-initialization=true
+--
+-- Without it Spring Boot runs this script before Hibernate creates the tables
+-- from the entities, and every INSERT fails on a table that isn't there yet.

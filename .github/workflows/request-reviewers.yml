@@ -1,0 +1,90 @@
+name: Request reviewers
+
+# GitHub only runs code owners on private repos with a paid plan, so opening a
+# PR here assigns nobody and .github/CODEOWNERS routes nothing on its own.
+# This does the routing instead: match the changed files against CODEOWNERS,
+# then ask the API to add those people as reviewers.
+#
+# CODEOWNERS is read from the PR's own head, not from main, so a PR that adds
+# an ownership rule is routed by the rule it adds.
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  request:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Work out who owns the changed files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          gh api "repos/${{ github.repository }}/pulls/$PR/files" \
+            --paginate --jq '.[].filename' > changed.txt
+          echo "::group::Changed files"; cat changed.txt; echo "::endgroup::"
+
+          python .github/scripts/codeowners_match.py < changed.txt > all-owners.txt
+
+          # The author cannot review their own PR.
+          grep -vxF "$AUTHOR" all-owners.txt > owners.txt || true
+
+          echo "Owners matched: $(tr '\n' ' ' < all-owners.txt)"
+
+          # Skip anyone already on the PR. Without this the synchronize
+          # trigger re-requests every owner on every push, so a reviewer who
+          # already approved gets pinged again for a typo fix -- which trains
+          # people to ignore the notifications.
+          : > skip.txt
+          gh api "repos/${{ github.repository }}/pulls/$PR/requested_reviewers" \
+            --jq '.users[].login' >> skip.txt 2>/dev/null || true
+          gh api "repos/${{ github.repository }}/pulls/$PR/reviews" \
+            --paginate --jq '.[].user.login' >> skip.txt 2>/dev/null || true
+          sort -u skip.txt | grep -v '^$' > skip-clean.txt || true
+
+          if [ -s skip-clean.txt ]; then
+            grep -vxFf skip-clean.txt owners.txt > to-request.txt || true
+          else
+            cp owners.txt to-request.txt
+          fi
+
+          echo "Already requested or reviewed: $(tr '\n' ' ' < skip-clean.txt)"
+          echo "To request now: $(tr '\n' ' ' < to-request.txt)"
+
+      - name: Add them as reviewers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ ! -s to-request.txt ]; then
+            echo "Nobody new to request -- every owner is already on this PR."
+            exit 0
+          fi
+
+          # One at a time, so a single un-requestable user does not silently
+          # take the whole batch down with it.
+          failed=""
+          while read -r user; do
+            [ -z "$user" ] && continue
+            if gh api --silent --method POST \
+                 "repos/${{ github.repository }}/pulls/$PR/requested_reviewers" \
+                 -f "reviewers[]=$user" 2>/dev/null; then
+              echo "  requested $user"
+            else
+              echo "  COULD NOT request $user"
+              failed="$failed $user"
+            fi
+          done < to-request.txt
+
+          if [ -n "$failed" ]; then
+            echo "::warning::Could not request:$failed -- people already on the PR are filtered out before this point, so this almost certainly means the account lacks write access. GitHub rejects review requests for users who cannot be assigned. Check Settings -> Collaborators and teams."
+          fi

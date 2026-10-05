@@ -30,10 +30,15 @@
 
 # ---------------------------------------------------------------------------
 # R3 — Cart & checkout · Amir
+# Cart view, checkout flow, discount code input, order summary screen.
+# Quantity edits, subtotal, 8.25% sales tax, discount confirmation, sale price.
+#
+# NAMING: the order summary screen is checkout-summary.html, NOT order-*.html.
+# order-* belongs to R5 below. Keeping the two prefixes apart is what stops
+# these globs from overlapping — don't name a checkout page order-anything.
 # ---------------------------------------------------------------------------
 /src/main/resources/templates/cart*.html         @zoeeeyyy
 /src/main/resources/templates/checkout*.html     @zoeeeyyy
-/src/main/resources/templates/order*.html        @zoeeeyyy
 /src/main/java/**/cart/                         @zoeeeyyy
 /src/main/java/**/checkout/                     @zoeeeyyy
 
@@ -51,9 +56,29 @@
 /.dockerignore                                  @AnonymousPizzamon
 /compose.yaml                                   @AnonymousPizzamon
 /docs/adr/                                      @AnonymousPizzamon
+
+# TeamDocs holds the plan, schema and naming contracts — team-wide documents.
+# Two reviewers on purpose: Alden writes them, Nicc catches what they break
+# for everyone else. The PDFs are the Week 1 submissions and don't change.
+/TeamDocs/                                      @AnonymousPizzamon @nicdoescomp
 /pom.xml                                        @AnonymousPizzamon
 /.gitattributes                                 @AnonymousPizzamon
 /.gitignore                                     @AnonymousPizzamon
+
+# R5 also covers a slice of the backend: the shared JPA entity classes and
+# seed data, plus order placement and persistence — writing completed orders
+# and line items, the confirmation page, and the order history view.
+#
+# The boundary with R3 is a method, not a sentence: Amir's checkout code calls
+# OrderService.placeOrder(cart, customer, discount) and stops there. That
+# method and everything downstream is Alden's. OrderService lives in order/,
+# never in checkout/ — see the README ownership section.
+#
+# The order-* template prefix is reserved for this block; see the R3 note.
+/src/main/java/**/domain/                       @AnonymousPizzamon
+/src/main/java/**/order/                        @AnonymousPizzamon
+/src/main/resources/templates/order-*.html      @AnonymousPizzamon
+/src/main/resources/data.sql                    @AnonymousPizzamon
 
 # ---------------------------------------------------------------------------
 # R6 — QA / integration · Nicc

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Edit item', ~{::main})}" lang="en">
+<body>
+<main class="container flex-grow-1 py-4">
+    <!-- One form serves both create and edit; formAction selects the correct controller route. -->
+    <h1 class="h2" th:text="${item.id == null ? 'Add item' : 'Edit item'}">Item</h1>
+    <form method="post" th:action="${formAction}" th:object="${item}" class="mt-4" style="max-width: 42rem">
+        <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger">Correct the highlighted fields.</div>
+        <div class="mb-3"><label class="form-label" for="name">Name</label>
+            <input id="name" class="form-control" th:errorclass="is-invalid" th:field="*{name}" required maxlength="120">
+            <div class="invalid-feedback" th:errors="*{name}"></div></div>
+        <div class="mb-3"><label class="form-label" for="description">Description</label>
+            <textarea id="description" class="form-control" th:errorclass="is-invalid" th:field="*{description}" required maxlength="1000" rows="4"></textarea>
+            <div class="invalid-feedback" th:errors="*{description}"></div></div>
+        <div class="row"><div class="col-sm-6 mb-3"><label class="form-label" for="price">Regular price</label>
+            <input id="price" class="form-control" th:errorclass="is-invalid" th:field="*{price}" type="number" min="0" step="0.01" required>
+            <div class="invalid-feedback" th:errors="*{price}"></div></div>
+        <div class="col-sm-6 mb-3"><label class="form-label" for="salePrice">Sale price</label>
+            <input id="salePrice" class="form-control" th:errorclass="is-invalid" th:field="*{salePrice}" type="number" min="0" step="0.01">
+            <div class="invalid-feedback" th:errors="*{salePrice}"></div></div></div>
+        <div class="row"><div class="col-sm-6 mb-3"><label class="form-label" for="availableQuantity">Available quantity</label>
+            <input id="availableQuantity" class="form-control" th:errorclass="is-invalid" th:field="*{availableQuantity}" type="number" min="0" required>
+            <div class="invalid-feedback" th:errors="*{availableQuantity}"></div></div>
+        <div class="col-sm-6 mb-3"><label class="form-label" for="imageFile">Image filename</label>
+            <input id="imageFile" class="form-control" th:errorclass="is-invalid" th:field="*{imageFile}" required maxlength="255">
+            <div class="invalid-feedback" th:errors="*{imageFile}"></div></div></div>
+        <!-- New items are active automatically; existing items may be hidden without deletion. -->
+        <div class="form-check mb-3" th:if="${item.id != null}">
+            <input class="form-check-input" id="active" th:field="*{active}" type="checkbox">
+            <label class="form-check-label" for="active">Visible in catalog</label>
+        </div>
+        <button class="btn btn-primary" type="submit">Save item</button>
+        <a class="btn btn-link" th:href="@{/admin/items}">Cancel</a>
+    </form>
+</main>
+</body>
+</html>

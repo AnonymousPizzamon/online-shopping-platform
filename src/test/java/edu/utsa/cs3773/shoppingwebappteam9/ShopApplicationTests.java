@@ -12,6 +12,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -29,7 +30,28 @@ class ShopApplicationTests {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("index"))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Team 9 Shop")));
+                .andExpect(model().attributeExists("items"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Shop all products")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Coffee Mug")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("40 available")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Out of stock")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Search by name or description")));
+    }
+
+    @Test
+    void catalogCanSearchAndSort() throws Exception {
+        mockMvc.perform(get("/").param("q", "lamp").param("sort", "PRICE_DESC"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Desk Lamp")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("Coffee Mug"))));
+    }
+
+    @Test
+    void itemDetailIsPublic() throws Exception {
+        mockMvc.perform(get("/products/1"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("catalog/item-detail"));
     }
 
     @Test

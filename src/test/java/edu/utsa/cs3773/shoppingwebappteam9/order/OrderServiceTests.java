@@ -143,7 +143,11 @@ class OrderServiceTests {
     void historySortsByDateCustomerAndTotal() {
         // A7's three sorts, by the property names the Order javadoc gives.
         assertThat(orderRepository.findAll(Sort.by("placedAt"))).isNotEmpty();
-        assertThat(orderRepository.findAll(Sort.by("customer.name"))).isNotEmpty();
+        // Outside any transaction, as a controller would be: the customer must
+        // already be loaded, or reading its name throws.
+        assertThat(orderRepository.findAll(Sort.by("customer.name")))
+                .extracting(o -> o.getCustomer().getName())
+                .isSortedAccordingTo(String::compareTo);
         assertThat(orderRepository.findAll(Sort.by(Sort.Direction.DESC, "total")))
                 .extracting(Order::getTotal)
                 .isSortedAccordingTo((a, b) -> b.compareTo(a));

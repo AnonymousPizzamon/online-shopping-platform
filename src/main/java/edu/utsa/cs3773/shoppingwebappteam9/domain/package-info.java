@@ -16,7 +16,7 @@
  * whole team, so changes get announced to everyone <i>and</i> reviewed by
  * Alden. Need a column? Say so in the group chat first, then open the PR.
  *
- * <p>Not yours? Changes here auto-request Alden for review via {@code
- * .github/CODEOWNERS}. See the Ownership section of the README.
+ * <p>Not yours? Ask Alden before editing. See the Ownership section of the
+ * README.
  */
 package edu.utsa.cs3773.shoppingwebappteam9.domain;

@@ -194,7 +194,7 @@ So "who owns order placement?" is settled by asking who owns `placeOrder` — on
 
 Template filenames carry that same split — `checkout-*` is Amir's, `order-*` is Alden's, and CODEOWNERS routes reviews by that prefix. Rules are in [`templates/README.md`](src/main/resources/templates/README.md); check it before naming a page.
 
-**The database schema is not agreed yet.** A proposal is in [`TeamDocs/SCHEMA.md`](TeamDocs/SCHEMA.md) — **replies due end of day Friday, Sep 18.** Read it before you write your first query, because every area depends on it. It ends with five open decisions; one of them — can an anonymous visitor hold a cart — still blocks other people's work, because it touches Emily's `SecurityConfig` and Amir's cart at once.
+**The database schema is implemented** — entities in `domain/` and `catalog/Item.java`, columns and decisions in [`TeamDocs/SCHEMA.md`](TeamDocs/SCHEMA.md). Every open decision shipped with its default: no email on users, percent-only discount codes, one role per user, no order status, and a cart requires login.
 
 **Decided:** placing an order reduces `items.quantity`, inside `placeOrder`, in the same transaction as the order insert. Checkout does not decrement. Detail is in the `checkout/` and `order/` package docs.
 

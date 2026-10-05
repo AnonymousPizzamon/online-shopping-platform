@@ -1,11 +1,22 @@
--- Seed data for local development. Owned by R5 (Alden).
+-- Seed data. Owned by R5 (Alden).
 --
--- Empty for now: the entity classes in domain/ don't exist yet, so there are
--- no tables to seed.
+-- Runs on every startup, after Hibernate has created the tables
+-- (spring.jpa.defer-datasource-initialization=true), so every insert must be
+-- safe to repeat: ON CONFLICT DO NOTHING keeps edits made through the app.
 --
--- BEFORE ADDING ROWS, set this in application.properties:
---
---     spring.jpa.defer-datasource-initialization=true
---
--- Without it Spring Boot runs this script before Hibernate creates the tables
--- from the entities, and every INSERT fails on a table that isn't there yet.
+-- Items are seeded by catalog/CatalogSeedData and demo orders by
+-- order/DemoOrderSeedData, because both need Java to build their rows.
+
+-- Every account's password is "password". The hash is BCrypt, matching the
+-- PasswordEncoder bean in SecurityConfig.
+INSERT INTO users (username, password, name, role) VALUES
+    ('shopper', '$2a$10$T880aJ02NcJ0kU/y5e4qmudpUFykRpLMg7t5qASmWhhAdBruU5O7C', 'Sam Shopper',   'USER'),
+    ('admin',   '$2a$10$T880aJ02NcJ0kU/y5e4qmudpUFykRpLMg7t5qASmWhhAdBruU5O7C', 'Store Admin',   'ADMIN'),
+    ('taylor',  '$2a$10$T880aJ02NcJ0kU/y5e4qmudpUFykRpLMg7t5qASmWhhAdBruU5O7C', 'Taylor Nguyen', 'USER'),
+    ('jordan',  '$2a$10$T880aJ02NcJ0kU/y5e4qmudpUFykRpLMg7t5qASmWhhAdBruU5O7C', 'Jordan Lee',    'USER')
+ON CONFLICT (username) DO NOTHING;
+
+INSERT INTO discount_codes (code, percent_off) VALUES
+    ('TEAM9',  10),
+    ('SAVE20', 20)
+ON CONFLICT (code) DO NOTHING;

@@ -198,8 +198,11 @@ Roles are fixed for the whole project. Only Scrum Master rotates, weekly — who
 
 ```java
 // order/OrderService.java — owned by Alden (R5)
-Order placeOrder(Cart cart, User customer, DiscountCode discount);
+Order placeOrder(Map<Long, Integer> quantitiesByItemId, User customer, DiscountCode discount);
 ```
+
+(Exceptions, the shared totals math, and what to do after it returns are in
+[`CONTRACTS.md`](TeamDocs/CONTRACTS.md#4-cross-package-method-seams).)
 
 **Amir (R3)** owns everything up to and including the call: the cart view, the checkout flow, quantity edits, subtotal, 8.25% sales tax, discount code validation and the discounted amounts shown, sale price display, and the form that submits. His code builds the arguments and calls `placeOrder`.
 

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title description">
+  <title id="title">Product image placeholder</title>
+  <desc id="description">A shopping bag illustration on a light gray background</desc>
+  <rect width="800" height="600" fill="#e9ecef"/>
+  <path d="M285 245h230l28 225H257l28-225Z" fill="#ffffff" stroke="#6c757d" stroke-width="12"/>
+  <path d="M335 270v-45c0-44 29-75 65-75s65 31 65 75v45" fill="none" stroke="#6c757d" stroke-linecap="round" stroke-width="12"/>
+  <circle cx="335" cy="300" r="9" fill="#6c757d"/>
+  <circle cx="465" cy="300" r="9" fill="#6c757d"/>
+</svg>

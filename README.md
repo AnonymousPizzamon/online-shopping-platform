@@ -41,16 +41,14 @@ git clone https://github.com/Software-Engineering1-project/ShoppingWebAppTeam9.g
 cd ShoppingWebAppTeam9
 ```
 
-Two one-time commands inside the repo:
+One-time setup inside the repo:
 
 ```bash
 git config user.name  "Your Name"
 git config user.email "your-github-email@example.com"
-
-git config core.hooksPath .githooks
 ```
 
-The second one enables a pre-push hook that refuses direct pushes to `main`. Everyone runs it — the repo is private on a free plan, so GitHub itself will not block those pushes, and this hook is what stops the accidental ones. A CI job also flags any commit that reaches `main` without a pull request.
+If you set `core.hooksPath` to `.githooks` earlier, undo it with `git config --unset core.hooksPath`. That hook blocked pushes to `main` and has been removed.
 
 ## 3. Running the app
 
@@ -91,44 +89,26 @@ The first run pulls the `postgres:16` image and takes a minute; after that, cont
 
 ## 4. Git workflow
 
-`main` is always deployable. Nobody commits to `main` directly — everything lands through a pull request.
+Everyone pushes straight to `main` — there are no pull requests. That makes `main` only as healthy as the last push, so test before you push:
 
 ```bash
 # 1. Start from the latest main
 git checkout main
 git pull
 
-# 2. Branch for your work
-git checkout -b feat/cart-add-item
-
-# 3. Commit as you go
+# 2. Commit as you go
 git add -A
 git commit -m "Add item-to-cart service and controller"
 
-# 4. Push and open a PR
-git push -u origin feat/cart-add-item
+# 3. Run the tests, pull anything new, then push
+./mvnw verify
+git pull            # resolve any conflicts here, then re-run verify
+git push
 ```
 
-Then open the PR on GitHub against `main`, fill in the template, and request a review.
+If `git push` is rejected because someone pushed first, run `git pull` and push again. Don't force-push.
 
-### Branch naming
-
-| Prefix | Use for | Example |
-|--------|---------|---------|
-| `feat/` | new functionality | `feat/cart-discount-code` |
-| `fix/` | bug fixes | `fix/login-redirect` |
-| `chore/` | build, config, deps | `chore/bump-postgres-driver` |
-| `docs/` | documentation only | `docs/sprint2-report` |
-
-### Keeping a branch current
-
-If `main` moved while you were working:
-
-```bash
-git checkout main && git pull
-git checkout feat/your-branch
-git merge main          # resolve conflicts here, not in the PR
-```
+CI runs the full build and tests on every push to `main`. If it goes red, fix it before pushing anything else.
 
 ### The four merge rules
 
@@ -137,7 +117,7 @@ Agreed in Week 1. These exist because six people editing one Spring Boot app is 
 1. **One file, one owner.** Need a change outside your area? Message the owner — don't edit it.
 2. **Shared files are frozen after Week 2.** Layout, nav, global CSS, and routing go through Nicc only.
 3. **Pull from `main` before every work session.** Every time, not just when you remember.
-4. **Merge daily, not weekly.** Small pull requests conflict far less than big ones.
+4. **Push daily, not weekly.** Small pushes conflict far less than big ones.
 
 Plus the repo hygiene ones: never commit `target/`, `.env`, IDE workspace files, or credentials; run `./mvnw verify` before pushing; never force-push `main`.
 
@@ -317,8 +297,7 @@ src/main/resources/
   static/images/              item images, referenced by filename
 src/test/                     tests; TestcontainersConfiguration starts real Postgres
 docs/adr/                     architecture decision records
-.github/workflows/           CI, plus the guard that flags direct pushes to main
-.githooks/pre-push            blocks direct pushes to main (enable with core.hooksPath)
+.github/workflows/           CI build and tests on every push to main
 compose.yaml                  app + Postgres
 Dockerfile                    multi-stage build (JDK 21 build, JRE 21 runtime)
 TeamDocs/                     team plan, tech stack, role docs

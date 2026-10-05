@@ -2,10 +2,71 @@
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/layout :: layout('Account', ~{::main})}" lang="en">
 <body>
+
 <main class="container flex-grow-1 py-4">
-    <h1 class="h2">Account</h1>
-    <p>Signed in as <strong th:text="${currentUser}">user</strong>.</p>
-    <p class="text-secondary">Order history and saved addresses go here.</p>
+
+    <h1 class="h2 mb-4">Account Settings</h1>
+
+    <div class="row">
+        <div class="col-12 col-md-7">
+            <div class="card">
+                <div class="card-body">
+
+                    <h2 class="h4 card-title mb-3">Personal Information</h2>
+
+                    <p class="text-secondary">
+                        Signed in as
+                        <strong th:text="${currentUser}">user</strong>
+                    </p>
+
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label" for="firstName">First Name</label>
+                            <input class="form-control"
+                                   id="firstName"
+                                   type="text"
+                                   name="firstName"
+                                   value="Emily">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="lastName">Last Name</label>
+                            <input class="form-control"
+                                   id="lastname"
+                                   type="text"
+                                   name="lastName"
+                                   value="Shopper">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="email">Email</label>
+                            <input class="form-control"
+                                   id="email"
+                                   type="email"
+                                   name="email"
+                                   value="shopper@my.utsa.edu">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="username">Username</label>
+                            <input class="form-control"
+                                   id="username"
+                                   type="text"
+                                   name="username"
+                                   value="Shopper">
+                        </div>
+
+                        <button class="btn btn-primary" type="button">
+                            Save Changes
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
 </main>
+
 </body>
 </html>

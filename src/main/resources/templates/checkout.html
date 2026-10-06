@@ -5,6 +5,11 @@
 <main class="container flex-grow-1 py-4">
     <h1 class="h2 mb-4">Checkout</h1>
 
+    <!-- Stock Error Alert -->
+    <div th:if="${stockErrorItem != null}" class="alert alert-danger mb-4" role="alert">
+        Only <strong th:text="${stockErrorAvailable}">0</strong> of <strong th:text="${stockErrorItem}">Item</strong> available. Please adjust your cart.
+    </div>
+
     <div class="row g-4">
         <!-- Shipping + payment form -->
         <div class="col-lg-8">
@@ -69,10 +74,6 @@
                                 <input type="text" id="cardCvc" name="cardCvc" class="form-control" placeholder="123">
                             </div>
                         </div>
-
-                        <p class="small text-secondary mb-0">
-                            No real payment processing in Week 2 - this form exists so the flow is clickable end to end.
-                        </p>
                     </div>
                 </div>
 
@@ -82,6 +83,20 @@
 
         <!-- Order summary sidebar -->
         <div class="col-lg-4">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h2 class="h6 mb-3">Discount Code</h2>
+                    <form th:action="@{/checkout/apply-discount}" method="post" class="input-group">
+                        <input type="hidden" name="returnTo" value="checkout">
+                        <input type="text" name="code" class="form-control" placeholder="Promo code" th:value="${discountCode}">
+                        <button class="btn btn-outline-secondary" type="submit">Apply</button>
+                    </form>
+                    <div th:if="${discountInvalid}" class="text-danger small mt-2">
+                        Invalid discount code.
+                    </div>
+                </div>
+            </div>
+
             <div class="card">
                 <div class="card-body">
                     <h2 class="h6 mb-3">Order Summary</h2>
@@ -97,20 +112,20 @@
                         </li>
                     </ul>
 
-                    <dl class="row small mb-0">
+                    <dl class="row small mb-0" th:if="${totals != null}">
                         <dt class="col-7">Subtotal</dt>
-                        <dd class="col-5 text-end" th:text="'$' + ${#numbers.formatDecimal(subtotal, 1, 2)}">$0.00</dd>
+                        <dd class="col-5 text-end" th:text="'$' + ${#numbers.formatDecimal(totals.subtotal, 1, 2)}">$0.00</dd>
 
-                        <dt class="col-7" th:if="${discountAmount != null and discountAmount > 0}">Discount</dt>
-                        <dd class="col-5 text-end text-success" th:if="${discountAmount != null and discountAmount > 0}"
-                            th:text="'-$' + ${#numbers.formatDecimal(discountAmount, 1, 2)}">-$0.00</dd>
+                        <dt class="col-7" th:if="${totals.discount > 0}">Discount</dt>
+                        <dd class="col-5 text-end text-success" th:if="${totals.discount > 0}"
+                            th:text="'-$' + ${#numbers.formatDecimal(totals.discount, 1, 2)}">-$0.00</dd>
 
                         <dt class="col-7">Tax (8.25%)</dt>
-                        <dd class="col-5 text-end" th:text="'$' + ${#numbers.formatDecimal(tax, 1, 2)}">$0.00</dd>
+                        <dd class="col-5 text-end" th:text="'$' + ${#numbers.formatDecimal(totals.tax, 1, 2)}">$0.00</dd>
 
                         <dt class="col-7 fw-semibold border-top pt-2 mt-2">Total</dt>
                         <dd class="col-5 text-end fw-semibold border-top pt-2 mt-2"
-                            th:text="'$' + ${#numbers.formatDecimal(total, 1, 2)}">$0.00</dd>
+                            th:text="'$' + ${#numbers.formatDecimal(totals.total, 1, 2)}">$0.00</dd>
                     </dl>
                 </div>
             </div>

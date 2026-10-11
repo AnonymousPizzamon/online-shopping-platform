@@ -36,18 +36,18 @@ public class SecurityConfig {
      * Placeholder accounts so login works before the user table exists.
      * Replace with a JPA-backed UserDetailsService once the User entity lands.
      */
-    @Bean
-    public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
-        UserDetails shopper = User.withUsername("shopper")
-                .password(passwordEncoder.encode("password"))
-                .roles("USER")
-                .build();
-        UserDetails admin = User.withUsername("admin")
-                .password(passwordEncoder.encode("password"))
-                .roles("USER", "ADMIN")
-                .build();
-        return new InMemoryUserDetailsManager(shopper, admin);
-    }
+//    @Bean
+//    public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
+//        UserDetails shopper = User.withUsername("shopper")
+//                .password(passwordEncoder.encode("password"))
+//                .roles("USER")
+//                .build();
+//        UserDetails admin = User.withUsername("admin")
+//                .password(passwordEncoder.encode("password"))
+//                .roles("USER", "ADMIN")
+//                .build();
+//        return new InMemoryUserDetailsManager(shopper, admin);
+//    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {

@@ -1,7 +1,20 @@
 package edu.utsa.cs3773.shoppingwebappteam9.auth;
 
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import edu.utsa.cs3773.shoppingwebappteam9.domain.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.ui.Model;
+import edu.utsa.cs3773.shoppingwebappteam9.domain.User;
+import edu.utsa.cs3773.shoppingwebappteam9.domain.Role;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * Serves the sign-in, registration and account pages.
@@ -19,18 +32,116 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class AuthController {
 
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public AuthController(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
     @GetMapping("/login")
     public String login() {
         return "login";
     }
 
     @GetMapping("/register")
-    public String register() {
+    public String register(){
         return "register";
     }
 
+    @PostMapping("/register")
+    public String registerUser(
+        @RequestParam String firstName,
+        @RequestParam String lastName,
+        @RequestParam String username,
+        @RequestParam String password,
+        @RequestParam String confirmPassword,
+        Model model) {
+
+        if(firstName.isBlank() || lastName.isBlank() || username.isBlank() || password.isBlank() || confirmPassword.isBlank()){
+            model.addAttribute("error", "All fields are required.");
+            return "register";
+        }
+
+        String fullName = firstName.trim() + " " + lastName.trim();
+
+        if(username.length() > 50 || fullName.length() >100){
+            model.addAttribute("error", "Username or name is too long.");
+            return "register";
+        }
+
+        if (userRepository.existsByUsername((username))) {
+            model.addAttribute("error", "Username already exists.");
+            return "register";
+        }
+
+        if(!password.equals(confirmPassword)) {
+            model.addAttribute("error", "Passwords do not match.");
+            return "register";
+        }
+
+        String encryptedPassword = passwordEncoder.encode(password);
+
+        User newUser = new User(username, encryptedPassword, fullName, Role.USER);
+        userRepository.save(newUser);
+
+            return "redirect:/login";
+    }
+
     @GetMapping("/account")
-    public String account() {
+    public String account(Model model, Authentication authentication) {
+
+        String username = authentication.getName();
+
+        User user = userRepository.findByUsername(username).orElseThrow();
+
+        model.addAttribute("user", user);
+
         return "account";
+
+    }
+
+    @PostMapping("/account")
+    public String updateAccount(@RequestParam String name,
+                                @RequestParam String username,
+                                Authentication authentication,
+                                Model model,
+                                HttpServletRequest request,
+                                HttpServletResponse response){
+        String currentUsername = authentication.getName();
+        String newUsername = username.trim();
+
+        User user = userRepository.findByUsername(currentUsername).orElseThrow();
+
+        if(name.isBlank() || username.isBlank()) {
+            model.addAttribute("error", "Name and username are required.");
+            model.addAttribute("user", user);
+            return "account";
+        }
+
+        if(name.trim().length() > 100 || username.trim().length() > 50){
+            model.addAttribute("error", "Name or username is too long.");
+            model.addAttribute("user", user);
+            return "account";
+        }
+
+        if(!username.equals(currentUsername) && userRepository.existsByUsername(newUsername)) {
+            model.addAttribute("error", "Username already exists.");
+            model.addAttribute("user", user);
+            return "account";
+        }
+
+        user.setName(name.trim());
+        user.setUsername(newUsername);
+        userRepository.save(user);
+
+        if(!newUsername.equals(currentUsername)) {
+            new SecurityContextLogoutHandler().logout(request, response, authentication);
+
+            return "redirect:/logout";
+        }
+
+        return "redirect:/account";
     }
 }

@@ -13,38 +13,21 @@
                 <div class="card-body">
 
                     <h2 class="h4 card-title mb-3">Personal Information</h2>
+                    <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
 
                     <p class="text-secondary">
                         Signed in as
                         <strong th:text="${currentUser}">user</strong>
                     </p>
 
-                    <form>
+                    <form th:action="@{/account}" method="post">
                         <div class="mb-3">
-                            <label class="form-label" for="firstName">First Name</label>
+                            <label class="form-label" for="name">Full Name</label>
                             <input class="form-control"
-                                   id="firstName"
+                                   id="name"
                                    type="text"
-                                   name="firstName"
-                                   value="Emily">
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label" for="lastName">Last Name</label>
-                            <input class="form-control"
-                                   id="lastname"
-                                   type="text"
-                                   name="lastName"
-                                   value="Shopper">
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label" for="email">Email</label>
-                            <input class="form-control"
-                                   id="email"
-                                   type="email"
-                                   name="email"
-                                   value="shopper@my.utsa.edu">
+                                   name="name"
+                                   th:value="${user.name}" required>
                         </div>
 
                         <div class="mb-3">
@@ -53,10 +36,10 @@
                                    id="username"
                                    type="text"
                                    name="username"
-                                   value="Shopper">
+                                   th:value="${user.username}" required>
                         </div>
 
-                        <button class="btn btn-primary" type="button">
+                        <button class="btn btn-primary" type="submit">
                             Save Changes
                         </button>
                     </form>

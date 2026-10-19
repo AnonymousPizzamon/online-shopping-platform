@@ -15,6 +15,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.nio.charset.StandardCharsets;
 
 /**
  * Serves the sign-in, registration and account pages.
@@ -98,41 +101,58 @@ public class AuthController {
 
         model.addAttribute("user", user);
 
+        String[] nameParts = user.getName().trim().split("\\s+", 2);
+
+        String firstName = nameParts[0];
+        String lastName = nameParts.length > 1 ? nameParts[1] : "";
+
+        model.addAttribute("firstName", firstName);
+        model.addAttribute("lastName", lastName);
+
         return "account";
 
     }
 
     @PostMapping("/account")
-    public String updateAccount(@RequestParam String name,
+    public String updateAccount(@RequestParam String firstName,
+                                @RequestParam String lastName,
                                 @RequestParam String username,
                                 Authentication authentication,
                                 Model model,
                                 HttpServletRequest request,
                                 HttpServletResponse response){
+
         String currentUsername = authentication.getName();
         String newUsername = username.trim();
+        String fullName = firstName.trim() + " " + lastName.trim();
 
         User user = userRepository.findByUsername(currentUsername).orElseThrow();
 
-        if(name.isBlank() || username.isBlank()) {
+        if(firstName.isBlank() || lastName.isBlank() || username.isBlank()) {
             model.addAttribute("error", "Name and username are required.");
             model.addAttribute("user", user);
+            model.addAttribute("firstName", firstName);
+            model.addAttribute("lastName", lastName);
             return "account";
         }
 
-        if(name.trim().length() > 100 || username.trim().length() > 50){
+        if(fullName.length() > 100 || newUsername.length() > 50){
             model.addAttribute("error", "Name or username is too long.");
             model.addAttribute("user", user);
+            model.addAttribute("firstName", firstName);
+            model.addAttribute("lastName", lastName);
             return "account";
         }
 
         if(!username.equals(currentUsername) && userRepository.existsByUsername(newUsername)) {
             model.addAttribute("error", "Username already exists.");
             model.addAttribute("user", user);
+            model.addAttribute("firstName", firstName);
+            model.addAttribute("lastName", lastName);
             return "account";
         }
 
-        user.setName(name.trim());
+        user.setName(fullName);
         user.setUsername(newUsername);
         userRepository.save(user);
 
@@ -144,4 +164,46 @@ public class AuthController {
 
         return "redirect:/account";
     }
+
+    @PostMapping("/account/password")
+    public String changePassword(
+            @RequestParam String currentPassword,
+            @RequestParam String newPassword,
+            @RequestParam String confirmNewPassword,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes){
+
+      String username = authentication.getName();
+      User user = userRepository.findByUsername(username).orElseThrow();
+
+      if(!passwordEncoder.matches(currentPassword, user.getPassword())){
+          redirectAttributes.addFlashAttribute("passwordError", "Your current password is incorrect.");
+
+          return "redirect:/account";
+      }
+
+      if(!newPassword.equals(confirmNewPassword)) {
+          redirectAttributes.addFlashAttribute("passwordError", "New password and Confirm new password do not match.");
+          return "redirect:/account";
+      }
+
+      if(newPassword.length() < 8){
+          redirectAttributes.addFlashAttribute("passwordError", "Your new password must be at least 8 characters long.");
+          return "redirect:/account";
+      }
+
+      if(newPassword.getBytes(StandardCharsets.UTF_8).length > 72) {
+          redirectAttributes.addFlashAttribute("passwordError", "Your password is too long. Please choose a shorter password.");
+          return "redirect:/account";
+      }
+
+      String encryptedPassword = passwordEncoder.encode(newPassword);
+      user.setPassword(encryptedPassword);
+      userRepository.save(user);
+
+      redirectAttributes.addFlashAttribute("passwordSuccess", "Your password has been changed successfully!");
+
+        return "redirect:/account";
+    }
+
 }

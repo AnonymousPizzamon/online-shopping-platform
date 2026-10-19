@@ -22,12 +22,21 @@
 
                     <form th:action="@{/account}" method="post">
                         <div class="mb-3">
-                            <label class="form-label" for="name">Full Name</label>
+                            <label class="form-label" for="firstName">First Name</label>
                             <input class="form-control"
-                                   id="name"
+                                   id="firstName"
                                    type="text"
-                                   name="name"
-                                   th:value="${user.name}" required>
+                                   name="firstName"
+                                   th:value="${firstName}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="lastName">Last Name</label>
+                            <input class="form-control"
+                                   id="lastName"
+                                   type="text"
+                                   name="lastName"
+                                   th:value="${lastName}" required>
                         </div>
 
                         <div class="mb-3">
@@ -42,6 +51,55 @@
                         <button class="btn btn-primary" type="submit">
                             Save Changes
                         </button>
+                    </form>
+
+                    <h2 class="h4 mt-4 mb-3">Change Password</h2>
+
+                    <div th:if="${passwordSuccess}"
+                         class="alert alert-success"
+                         role="alert"
+                         th:text="${passwordSuccess}">
+                    </div>
+
+                    <div th:if="${passwordError != null}"
+                         class="alert alert-danger"
+                         role="alert"
+                        th:text="${passwordError}">
+                    </div>
+
+                    <form th:action="@{/account/password}" method="post">
+
+                        <div class="mb-3">
+                            <label class="form-label" for="currentPassword">Current Password</label>
+                            <input class="form-control"
+                                    id="currentPassword"
+                                    name="currentPassword"
+                                    type="password"
+                                    autocomplete="current-password"
+                                    required>
+                        </div>
+
+                        <div class="mb-3">
+                             <label class="form-label" for="newPassword">New Password</label>
+                                <input class="form-control"
+                                        id="newPassword"
+                                        name="newPassword"
+                                        type="password"
+                                        autocomplete="new-password"
+                                        required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="confirmNewPassword">Confirm New Password</label>
+                            <input class="form-control"
+                                   id="confirmNewPassword"
+                                   name="confirmNewPassword"
+                                   type="password"
+                                   autocomplete="new-password"
+                                   required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Change Password</button>
                     </form>
 
                 </div>

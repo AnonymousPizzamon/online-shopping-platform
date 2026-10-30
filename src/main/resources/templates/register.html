@@ -124,14 +124,7 @@
             const password = document.getElementById('password');
             const confirmPassword = document.getElementById('confirmPassword');
 
-            if(confirmPassword.value.length < 8) {
-                document.getElementById('confirmPasswordError').textContent =
-                    'Must be at least 8 characters.';
-
-                confirmPassword.classList.add('is-invalid');
-            }
-
-            else if(confirmPassword.value !== password.value) {
+            if(confirmPassword.value !== password.value) {
                 document.getElementById('confirmPasswordError').textContent =
                     'Passwords do not match.';
 

@@ -82,8 +82,11 @@
             </div>
         </div>
 
-        <p class="text-secondary" th:if="${items == null or items.isEmpty()}">
-            No products are available right now.
+        <p class="text-secondary" th:if="${items == null or items.isEmpty()}"
+           th:text="${query != null and !query.isBlank()}
+                    ? 'No products match your search.'
+                    : 'No products are available right now.'">
+            No products match your search.
         </p>
     </section>
 </main>

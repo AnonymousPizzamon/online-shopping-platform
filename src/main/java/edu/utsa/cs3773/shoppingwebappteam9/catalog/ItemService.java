@@ -39,6 +39,21 @@ public class ItemService {
         return itemRepository.findById(id).orElseThrow(() -> new ItemNotFoundException(id));
     }
 
+    /**
+     * Shared cart/checkout boundary for validating inventory. Returning the
+     * item lets callers use the same effective price after the stock check.
+     */
+    public Item requireAvailableQuantity(long id, int requestedQuantity) {
+        if (requestedQuantity < 1) {
+            throw new IllegalArgumentException("Requested quantity must be at least 1.");
+        }
+        Item item = getActive(id);
+        if (requestedQuantity > item.getAvailableQuantity()) {
+            throw new InsufficientStockException(item, requestedQuantity);
+        }
+        return item;
+    }
+
     @Transactional
     public Item save(Item item) {
         validateSalePrice(item);

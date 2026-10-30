@@ -63,6 +63,33 @@ class ItemServiceTests {
         assertThat(item.isActive()).isFalse();
     }
 
+    @Test
+    void acceptsQuantityWithinAvailableStock() {
+        Item item = item("Mug", "Description", "10.00", null, 3);
+        ItemService itemService = serviceWith(Map.of("findByIdAndActiveTrue", Optional.of(item)));
+
+        assertThat(itemService.requireAvailableQuantity(7L, 2)).isSameAs(item);
+    }
+
+    @Test
+    void rejectsZeroOrNegativeRequestedQuantity() {
+        ItemService itemService = serviceWith(Map.of());
+
+        assertThatThrownBy(() -> itemService.requireAvailableQuantity(7L, 0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("at least 1");
+    }
+
+    @Test
+    void rejectsRequestedQuantityAboveAvailableStock() {
+        Item item = item("Mug", "Description", "10.00", null, 3);
+        ItemService itemService = serviceWith(Map.of("findByIdAndActiveTrue", Optional.of(item)));
+
+        assertThatThrownBy(() -> itemService.requireAvailableQuantity(7L, 4))
+                .isInstanceOf(InsufficientStockException.class)
+                .hasMessageContaining("3 available");
+    }
+
     private ItemService serviceWith(Map<String, Object> responses) {
         // A small proxy keeps these tests compatible with JDKs where Mockito cannot self-attach.
         Map<String, Object> mutableResponses = new HashMap<>(responses);

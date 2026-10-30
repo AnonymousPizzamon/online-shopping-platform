@@ -55,6 +55,27 @@ class ShopApplicationTests {
     }
 
     @Test
+    void missingItemReturnsNotFound() throws Exception {
+        mockMvc.perform(get("/products/999999"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void unknownSortFallsBackToName() throws Exception {
+        mockMvc.perform(get("/").param("sort", "not-a-sort"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("selectedSort", "NAME"));
+    }
+
+    @Test
+    void emptySearchHasClearFeedback() throws Exception {
+        mockMvc.perform(get("/").param("q", "does-not-exist"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "No products match your search.")));
+    }
+
+    @Test
     void loginPageRenders() throws Exception {
         mockMvc.perform(get("/login"))
                 .andExpect(status().isOk())

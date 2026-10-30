@@ -15,6 +15,13 @@
                     <h2 class="h4 card-title mb-3">Personal Information</h2>
                     <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
 
+                    <div th:if="${accountSuccess}"
+                         class="alert alert-success"
+                         role="alert"
+                         th:text="${accountSuccess}">
+
+                    </div>
+
                     <p class="text-secondary">
                         Signed in as
                         <strong th:text="${currentUser}">user</strong>
@@ -27,7 +34,13 @@
                                    id="firstName"
                                    type="text"
                                    name="firstName"
-                                   th:value="${firstName}" required>
+                                   th:value="${firstName}"
+                                   minlength="2"
+                                   maxlength="50"
+                                   required>
+                            <div class="invalid-feedback">
+                                Must be at least 2 characters.
+                            </div>
                         </div>
 
                         <div class="mb-3">
@@ -36,7 +49,13 @@
                                    id="lastName"
                                    type="text"
                                    name="lastName"
-                                   th:value="${lastName}" required>
+                                   th:value="${lastName}"
+                                   minlength="2"
+                                   maxlength="50"
+                                   required>
+                            <div class="invalid-feedback">
+                                Must be at least 2 characters.
+                            </div>
                         </div>
 
                         <div class="mb-3">
@@ -45,7 +64,13 @@
                                    id="username"
                                    type="text"
                                    name="username"
-                                   th:value="${user.username}" required>
+                                   th:value="${user.username}"
+                                   minlength="3"
+                                   maxlength="30"
+                                   required>
+                            <div class="invalid-feedback">
+                                Must be at least 3 characters.
+                            </div>
                         </div>
 
                         <button class="btn btn-primary" type="submit">
@@ -86,7 +111,12 @@
                                         name="newPassword"
                                         type="password"
                                         autocomplete="new-password"
+                                       minlength="8"
                                         required>
+
+                            <div class="invalid-feedback">
+                                Must be at least 8 characters.
+                            </div>
                         </div>
 
                         <div class="mb-3">
@@ -97,7 +127,11 @@
                                    type="password"
                                    autocomplete="new-password"
                                    required>
+                            <div class="invalid-feedback">
+                                Passwords do not match.
+                            </div>
                         </div>
+
 
                         <button type="submit" class="btn btn-primary">Change Password</button>
                     </form>
@@ -106,6 +140,60 @@
             </div>
         </div>
     </div>
+
+    <script>
+        function validateField(inputID, minLength) {
+            const input = document.getElementById(inputID);
+
+            function checkInput() {
+                const value = input.value.trim();
+
+                if(value.length < minLength) {
+                    input.classList.add('is-invalid');
+                } else {
+                    input.classList.remove('is-invalid');
+                }
+            }
+
+            input.addEventListener('blur', checkInput);
+
+            input.addEventListener('input', function() {
+                if(input.classList.contains('is-invalid')) {
+                    checkInput();
+                }
+            });
+        }
+        validateField('firstName', 2);
+        validateField('lastName', 2);
+        validateField('username', 3);
+        validateField('newPassword',8);
+
+        const newPassword = document.getElementById('newPassword');
+        const confirmNewPassword = document.getElementById('confirmNewPassword');
+
+        function validateConfirmNewPassword() {
+            if(confirmNewPassword.value !== newPassword.value) {
+                confirmNewPassword.classList.add('is-invalid');
+            } else {
+                confirmNewPassword.classList.remove('is-invalid');
+            }
+        }
+
+        confirmNewPassword.addEventListener('blur', validateConfirmNewPassword);
+
+        confirmNewPassword.addEventListener('input', function() {
+            if(confirmNewPassword.classList.contains('is-invalid')) {
+                validateConfirmNewPassword();
+            }
+        });
+
+        newPassword.addEventListener('input', function() {
+            if(confirmNewPassword.value.length > 0) {
+                validateConfirmNewPassword();
+            }
+        });
+    </script>
+
 
 </main>
 

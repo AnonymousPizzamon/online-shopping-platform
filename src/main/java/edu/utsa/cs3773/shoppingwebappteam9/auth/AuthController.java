@@ -69,12 +69,23 @@ public class AuthController {
 
         String fullName = firstName.trim() + " " + lastName.trim();
 
-        if(username.length() > 50 || fullName.length() >100){
-            model.addAttribute("error", "Username or name is too long.");
+        if(firstName.trim().length() < 2 || firstName.trim().length() > 50) {
+            model.addAttribute("error", "First name must be between 2 and 50 characters.");
             return "register";
         }
 
-        if (userRepository.existsByUsername((username))) {
+        if(lastName.trim().length() < 2 || lastName.trim().length() > 50) {
+            model.addAttribute("error", "Last name must be between 2 and 50 characters.");
+            return "register";
+        }
+
+
+        if(username.trim().length() < 3 || username.trim().length() > 30){
+            model.addAttribute("error", "Username must be between 3 and 30 characters.");
+            return "register";
+        }
+
+        if (userRepository.existsByUsername((username.trim()))) {
             model.addAttribute("error", "Username already exists.");
             return "register";
         }
@@ -84,16 +95,21 @@ public class AuthController {
             return "register";
         }
 
+        if(password.length() < 8) {
+            model.addAttribute("error", "Password must be at least 8 characters long.");
+            return "register";
+        }
+
         String encryptedPassword = passwordEncoder.encode(password);
 
-        User newUser = new User(username, encryptedPassword, fullName, Role.USER);
+        User newUser = new User(username.trim(), encryptedPassword, fullName, Role.USER);
         userRepository.save(newUser);
 
             return "redirect:/login";
     }
 
     @GetMapping("/account")
-    public String account(Model model, Authentication authentication) {
+    public String account(Model model, Authentication authentication, HttpServletRequest request) {
 
         String username = authentication.getName();
 
@@ -108,6 +124,10 @@ public class AuthController {
 
         model.addAttribute("firstName", firstName);
         model.addAttribute("lastName", lastName);
+
+        if(request.getParameter("updated") != null) {
+            model.addAttribute("accountSuccess", "Personal information updated!");
+        }
 
         return "account";
 
@@ -129,15 +149,31 @@ public class AuthController {
         User user = userRepository.findByUsername(currentUsername).orElseThrow();
 
         if(firstName.isBlank() || lastName.isBlank() || username.isBlank()) {
-            model.addAttribute("error", "Name and username are required.");
+            model.addAttribute("error", "First name, last name, and username are required.");
             model.addAttribute("user", user);
             model.addAttribute("firstName", firstName);
             model.addAttribute("lastName", lastName);
             return "account";
         }
 
-        if(fullName.length() > 100 || newUsername.length() > 50){
-            model.addAttribute("error", "Name or username is too long.");
+        if(firstName.trim().length() < 2 || firstName.trim().length() > 50){
+            model.addAttribute("error", "First name must contain between 2 and 50 characters.");
+            model.addAttribute("user", user);
+            model.addAttribute("firstName", firstName);
+            model.addAttribute("lastName", lastName);
+            return "account";
+        }
+
+        if(lastName.trim().length() < 2 || lastName.trim().length() > 50){
+            model.addAttribute("error", "Last name must contain between 2 and 50 characters.");
+            model.addAttribute("user", user);
+            model.addAttribute("firstName", firstName);
+            model.addAttribute("lastName", lastName);
+            return "account";
+        }
+
+        if(newUsername.length() < 3 || newUsername.length() > 30){
+            model.addAttribute("error", "Username must contain between 3 and 30 characters.");
             model.addAttribute("user", user);
             model.addAttribute("firstName", firstName);
             model.addAttribute("lastName", lastName);
@@ -159,10 +195,10 @@ public class AuthController {
         if(!newUsername.equals(currentUsername)) {
             new SecurityContextLogoutHandler().logout(request, response, authentication);
 
-            return "redirect:/logout";
+            return "redirect:/login?usernameChanged=true";
         }
 
-        return "redirect:/account";
+        return "redirect:/account?updated=true";
     }
 
     @PostMapping("/account/password")
@@ -171,7 +207,9 @@ public class AuthController {
             @RequestParam String newPassword,
             @RequestParam String confirmNewPassword,
             Authentication authentication,
-            RedirectAttributes redirectAttributes){
+            RedirectAttributes redirectAttributes,
+            HttpServletRequest request,
+            HttpServletResponse response){
 
       String username = authentication.getName();
       User user = userRepository.findByUsername(username).orElseThrow();
@@ -201,9 +239,9 @@ public class AuthController {
       user.setPassword(encryptedPassword);
       userRepository.save(user);
 
-      redirectAttributes.addFlashAttribute("passwordSuccess", "Your password has been changed successfully!");
+      new SecurityContextLogoutHandler().logout(request, response, authentication);
 
-        return "redirect:/account";
+        return "redirect:/login?passwordChanged=true";
     }
 
 }

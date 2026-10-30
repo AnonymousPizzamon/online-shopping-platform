@@ -19,7 +19,12 @@
                                    id="firstName"
                                    type="text"
                                    name="firstName"
+                                   minlength="2"
+                                   maxlength="50"
                                    required>
+                            <div class="invalid-feedback">
+                                 Must be at least 2 characters.
+                            </div>
                         </div>
 
                         <div class="mb-3">
@@ -28,7 +33,12 @@
                                    id="lastName"
                                    type="text"
                                    name="lastName"
+                                   minlength="2"
+                                   maxlength="50"
                                    required>
+                            <div class="invalid-feedback">
+                                Must be at least 2 characters.
+                            </div>
                         </div>
 
                         <div class="mb-3">
@@ -37,7 +47,12 @@
                                    id="username"
                                    type="text"
                                    name="username"
+                                   minlength="3"
+                                   maxlength="30"
                                    required>
+                            <div class="invalid-feedback">
+                                Must be at least 3 characters.
+                            </div>
                         </div>
 
                         <div class="mb-3">
@@ -46,7 +61,15 @@
                                    id="password"
                                    type="password"
                                    name="password"
+                                   minlength="8"
+                                   onblur="validatePassword()"
+                                   oninput="validatePasswordInput()"
                                    required>
+
+                            <div id="passwordError" class="invalid-feedback">
+                                 Must be at least 8 characters.
+                            </div>
+
                         </div>
 
                         <div class="mb-3">
@@ -55,7 +78,13 @@
                                    id="confirmPassword"
                                    type="password"
                                    name="confirmPassword"
+                                   onblur="validateConfirmPassword()"
+                                   oninput="validateConfirmPasswordInput()"
                                    required>
+                            <div id="confirmPasswordError" class="invalid-feedback">
+                                Passwords do not match.
+                            </div>
+
                         </div>
 
                         <button class="btn btn-primary w-100" type="submit">
@@ -72,7 +101,82 @@
             </div>
         </div>
     </div>
-</main>
+    <script>
+        function validatePassword() {
+            const password = document.getElementById('password');
 
+            if(password.value.length < 8) {
+                password.classList.add('is-invalid');
+            } else {
+                password.classList.remove('is-invalid');
+            }
+        }
+
+        function validatePasswordInput() {
+            const password = document.getElementById('password');
+
+            if(password.value.length >= 8) {
+                password.classList.remove('is-invalid');
+            }
+        }
+
+        function validateConfirmPassword() {
+            const password = document.getElementById('password');
+            const confirmPassword = document.getElementById('confirmPassword');
+
+            if(confirmPassword.value.length < 8) {
+                document.getElementById('confirmPasswordError').textContent =
+                    'Must be at least 8 characters.';
+
+                confirmPassword.classList.add('is-invalid');
+            }
+
+            else if(confirmPassword.value !== password.value) {
+                document.getElementById('confirmPasswordError').textContent =
+                    'Passwords do not match.';
+
+                confirmPassword.classList.add('is-invalid');
+            } else {
+                confirmPassword.classList.remove('is-invalid');
+            }
+        }
+
+
+        function validateConfirmPasswordInput() {
+            const password = document.getElementById('password');
+            const confirmPassword = document.getElementById('confirmPassword');
+
+            if(confirmPassword.classList.contains('is-invalid')) {
+                validateConfirmPassword();
+            }
+        }
+
+        function validateField(inputID, minLength) {
+            const input = document.getElementById(inputID);
+
+            function checkInput() {
+                const value = input.value.trim();
+
+                if(value.length < minLength) {
+                    input.classList.add('is-invalid');
+                } else {
+                    input.classList.remove('is-invalid');
+                }
+            }
+            input.addEventListener('blur', checkInput);
+
+            input.addEventListener('input', function() {
+                if(input.classList.contains('is-invalid')) {
+                    checkInput();
+                }
+            });
+        }
+
+        validateField('firstName', 2);
+        validateField('lastName', 2);
+        validateField('username', 3);
+
+    </script>
+</main>
 </body>
 </html>

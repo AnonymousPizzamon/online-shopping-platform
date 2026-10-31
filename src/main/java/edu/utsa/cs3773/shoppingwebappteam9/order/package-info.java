@@ -39,7 +39,14 @@
  * <p><b>Not in scope:</b> there is no customer-facing order history in the
  * project description. Do not build one. Payment and shipping are out too.
  *
- * <p>Not yours? Changes here auto-request Alden for review via {@code
- * .github/CODEOWNERS}. See the Ownership section of the README.
+ * <p><b>As built:</b> {@code OrderService.placeOrder} (the seam),
+ * {@code OrderTotals} (the money math, shared with the cart),
+ * {@code InsufficientStockException}, {@code OrderRepository} (also read by
+ * admin), {@code OrderController} serving {@code /orders/{id}} to the
+ * order's customer or an admin, and {@code DemoOrderSeedData}. How to call
+ * them is in {@code TeamDocs/CONTRACTS.md}, section 4.
+ *
+ * <p>Not yours? Ask Alden before editing. See the Ownership section of the
+ * README.
  */
 package edu.utsa.cs3773.shoppingwebappteam9.order;

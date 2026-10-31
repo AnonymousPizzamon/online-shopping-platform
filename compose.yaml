@@ -24,6 +24,9 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/shopdb
       SPRING_DATASOURCE_USERNAME: shop
       SPRING_DATASOURCE_PASSWORD: shop
+      # Order times on the confirmation and admin pages render in the JVM's
+      # zone; without this the container shows them in UTC.
+      TZ: America/Chicago
     ports:
       - "8080:8080"
 

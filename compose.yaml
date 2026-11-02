@@ -27,8 +27,12 @@ services:
       # Order times on the confirmation and admin pages render in the JVM's
       # zone; without this the container shows them in UTC.
       TZ: America/Chicago
+      APP_UPLOAD_DIR: /app/uploads
     ports:
       - "8080:8080"
+    volumes:
+      - uploads:/app/uploads
 
 volumes:
   pgdata:
+  uploads:

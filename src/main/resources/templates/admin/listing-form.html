@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${item} ? 'Edit listing' : 'New listing', ~{::main})}" lang="en">
+<body>
+<!-- Serves both "new" and "edit"; ${item} is only set when editing an existing listing. -->
+<main class="container flex-grow-1 py-4" style="max-width: 720px;">
+    <h1 class="h2 mb-4" th:text="${item} ? 'Edit listing' : 'Create a new listing'">Create a new listing</h1>
+
+    <form th:action="${item} ? @{/admin/listings/{id}(id=${item.id})} : @{/admin/listings}"
+          th:object="${listingForm}" method="post" enctype="multipart/form-data">
+        <div class="mb-3">
+            <label class="form-label" for="name">Title</label>
+            <input type="text" class="form-control" id="name" th:field="*{name}" maxlength="120"
+                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                   placeholder="e.g. Hand-thrown ceramic mug">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="description">Description</label>
+            <textarea class="form-control" id="description" rows="3" th:field="*{description}" maxlength="1000"
+                      th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
+                      placeholder="Tell buyers about your product"></textarea>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label class="form-label" for="price">Price (USD)</label>
+                <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <input type="number" step="0.01" min="0" class="form-control" id="price" th:field="*{price}"
+                           th:classappend="${#fields.hasErrors('price')} ? 'is-invalid'">
+                </div>
+                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="form-label" for="salePrice">Sale price <span class="text-secondary">(optional)</span></label>
+                <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <input type="number" step="0.01" min="0" class="form-control" id="salePrice" th:field="*{salePrice}"
+                           th:classappend="${#fields.hasErrors('salePrice')} ? 'is-invalid'">
+                </div>
+                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('salePrice')}" th:errors="*{salePrice}"></div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label class="form-label" for="quantity">Stock quantity</label>
+                <input type="number" min="0" class="form-control" id="quantity" th:field="*{quantity}"
+                       th:classappend="${#fields.hasErrors('quantity')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Custom fields</label>
+            <div class="form-text mt-0 mb-2">
+                Add any details shoppers should see, like <em>Color</em> &rarr; <em>Red, Blue</em>
+                or <em>Material</em> &rarr; <em>Cotton</em>. Separate several values with commas.
+            </div>
+            <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2 small" role="alert">
+                <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Field problem</div>
+            </div>
+            <div id="fieldsContainer">
+                <div class="row g-2 mb-2 field-row" th:each="name, stat : ${listingForm.fieldNames}">
+                    <div class="col-4">
+                        <input type="text" name="fieldNames" class="form-control" maxlength="40"
+                               placeholder="Field name" aria-label="Field name" th:value="${name}">
+                    </div>
+                    <div class="col">
+                        <input type="text" name="fieldValues" class="form-control" maxlength="500"
+                               placeholder="Values, separated by commas" aria-label="Values"
+                               th:value="${stat.index < listingForm.fieldValues.size()} ? ${listingForm.fieldValues[stat.index]} : ''">
+                    </div>
+                    <div class="col-auto">
+                        <button type="button" class="btn btn-outline-danger remove-field-btn">Remove</button>
+                    </div>
+                </div>
+            </div>
+            <!-- Copied by listing-form.js for each new row. -->
+            <template id="fieldRowTemplate">
+                <div class="row g-2 mb-2 field-row">
+                    <div class="col-4">
+                        <input type="text" name="fieldNames" class="form-control" maxlength="40"
+                               placeholder="Field name" aria-label="Field name">
+                    </div>
+                    <div class="col">
+                        <input type="text" name="fieldValues" class="form-control" maxlength="500"
+                               placeholder="Values, separated by commas" aria-label="Values">
+                    </div>
+                    <div class="col-auto">
+                        <button type="button" class="btn btn-outline-danger remove-field-btn">Remove</button>
+                    </div>
+                </div>
+            </template>
+            <button type="button" id="addFieldBtn" class="btn btn-outline-secondary btn-sm">+ Add field</button>
+        </div>
+
+        <div class="mb-3" th:if="${item != null and !#lists.isEmpty(item.photos)}">
+            <label class="form-label">Current photos</label>
+            <div class="d-flex gap-3 flex-wrap">
+                <div class="text-center" th:each="photo, stat : ${item.photos}">
+                    <img th:src="@{'/images/' + ${photo}}" class="rounded border d-block mb-1"
+                         style="width: 96px; height: 96px; object-fit: cover;" alt="Listing photo">
+                    <div class="form-check d-inline-block">
+                        <input class="form-check-input" type="checkbox" name="removePhotos"
+                               th:value="${photo}" th:id="'removePhoto' + ${stat.index}"
+                               th:checked="${#lists.contains(listingForm.removePhotos, photo)}">
+                        <label class="form-check-label small" th:for="'removePhoto' + ${stat.index}">Remove</label>
+                    </div>
+                    <div class="small text-secondary" th:if="${stat.first}">Main photo</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="images" th:text="${item} ? 'Add photos' : 'Photos'">Photos</label>
+            <input type="file" name="images" id="images" class="form-control" accept="image/*" multiple>
+            <div class="form-text" th:unless="${item}">Select one or more photos. The first photo becomes the listing's main image.</div>
+            <div class="form-text" th:if="${item}">New photos are added after the current ones. Remove the main photo to make the next one the main image.</div>
+        </div>
+
+        <div class="form-check mb-4">
+            <input class="form-check-input" type="checkbox" id="active" th:field="*{active}">
+            <label class="form-check-label" for="active">Show in the store</label>
+            <div class="form-text">Untick to hide this listing from shoppers without deleting it.</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" th:text="${item} ? 'Save changes' : 'Publish listing'">Publish listing</button>
+        <a th:href="@{/admin/listings}" class="btn btn-link">Cancel</a>
+    </form>
+
+    <script th:src="@{/js/listing-form.js}"></script>
+</main>
+</body>
+</html>

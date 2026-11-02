@@ -1,20 +1,64 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, content)" lang="en">
+<html xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, content)" lang="en"
+      th:with="storeName=${site != null ? site.storeName : 'Team 9 Shop'}"
+      th:attr="data-bs-theme=${site != null ? site.pageTheme : 'light'}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${title} + ' · Team 9 Shop'">Team 9 Shop</title>
+    <title th:text="${title} + ' · ' + ${storeName}">Team 9 Shop</title>
 
     <!-- Bootstrap 5 via CDN — no build step, responsive by default. -->
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
-<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
 
-<nav class="navbar navbar-expand-md bg-white border-bottom">
+    <!-- The admin's Site appearance settings (admin/SiteSettings). The values are
+         validated hex colors and a fixed font list, so they're safe to write raw. -->
+    <style th:if="${site != null}" th:inline="css">
+        :root, [data-bs-theme] {
+            --bs-primary: [(${site.accentColor})];
+            --bs-primary-rgb: [(${site.accentRgb})];
+            --bs-link-color: [(${site.accentColor})];
+            --bs-link-color-rgb: [(${site.accentRgb})];
+            --bs-link-hover-color: [(${site.accentHoverColor})];
+            --bs-body-font-family: [(${site.font.stack})];
+        }
+        body.site-body { background-color: [(${site.backgroundColor})] !important; }
+        .site-bar { background-color: [(${site.navbarColor})] !important; }
+        .btn-primary {
+            --bs-btn-bg: [(${site.accentColor})];
+            --bs-btn-border-color: [(${site.accentColor})];
+            --bs-btn-color: [(${site.accentTextColor})];
+            --bs-btn-hover-bg: [(${site.accentHoverColor})];
+            --bs-btn-hover-border-color: [(${site.accentHoverColor})];
+            --bs-btn-hover-color: [(${site.accentTextColor})];
+            --bs-btn-active-bg: [(${site.accentHoverColor})];
+            --bs-btn-active-border-color: [(${site.accentHoverColor})];
+            --bs-btn-active-color: [(${site.accentTextColor})];
+            --bs-btn-disabled-bg: [(${site.accentColor})];
+            --bs-btn-disabled-border-color: [(${site.accentColor})];
+            --bs-btn-disabled-color: [(${site.accentTextColor})];
+        }
+        .btn-outline-primary {
+            --bs-btn-color: [(${site.accentColor})];
+            --bs-btn-border-color: [(${site.accentColor})];
+            --bs-btn-hover-bg: [(${site.accentColor})];
+            --bs-btn-hover-border-color: [(${site.accentColor})];
+            --bs-btn-hover-color: [(${site.accentTextColor})];
+            --bs-btn-active-bg: [(${site.accentHoverColor})];
+            --bs-btn-active-border-color: [(${site.accentHoverColor})];
+            --bs-btn-active-color: [(${site.accentTextColor})];
+        }
+        .text-bg-primary { color: [(${site.accentTextColor})] !important; }
+        .form-check-input:checked { background-color: [(${site.accentColor})]; border-color: [(${site.accentColor})]; }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary site-body">
+
+<nav class="navbar navbar-expand-md bg-white border-bottom site-bar"
+     th:attr="data-bs-theme=${site != null ? site.navbarTheme : 'light'}">
     <div class="container">
-        <a class="navbar-brand fw-semibold" th:href="@{/}">Team 9 Shop</a>
+        <a class="navbar-brand fw-semibold" th:href="@{/}" th:text="${storeName}">Team 9 Shop</a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                 data-bs-target="#mainNav" aria-controls="mainNav"
@@ -26,12 +70,18 @@
             <ul class="navbar-nav me-auto">
                 <li class="nav-item"><a class="nav-link" th:href="@{/}">Home</a></li>
                 <li class="nav-item" th:if="${isAdmin}">
+                    <a class="nav-link" th:href="@{/admin/listings}">My Listings</a>
+                </li>
+                <li class="nav-item" th:if="${isAdmin}">
+                    <a class="nav-link" th:href="@{/admin/orders}">Orders</a>
+                </li>
+                <li class="nav-item" th:if="${isAdmin}">
                     <a class="nav-link" th:href="@{/admin}">Admin</a>
                 </li>
             </ul>
 
             <ul class="navbar-nav align-items-md-center">
-                <li class="nav-item" th:if="${currentUser}">
+                <li class="nav-item" th:if="${currentUser != null and !isAdmin}">
                     <a class="nav-link" th:href="@{/cart}">Cart</a>
                 </li>
                 <li class="nav-item" th:if="${currentUser}">
@@ -55,10 +105,14 @@
 
 <main class="container flex-grow-1 py-4" th:replace="${content}"></main>
 
-<footer class="border-top bg-white py-3 mt-auto">
-    <div class="container text-secondary small">CS 3773 · Team 9</div>
+<footer class="border-top bg-white py-3 mt-auto site-bar"
+        th:attr="data-bs-theme=${site != null ? site.navbarTheme : 'light'}">
+    <div class="container text-secondary small"
+         th:text="${site != null ? site.footerText : 'CS 3773 · Team 9'}">CS 3773 · Team 9</div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- In-page "are you sure?" dialog for any <form data-confirm="...">. -->
+<script th:src="@{/js/confirm-dialog.js}"></script>
 </body>
 </html>

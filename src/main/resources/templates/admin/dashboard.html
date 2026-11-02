@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Admin', ~{::main})}" lang="en">
+<body>
+<main class="container flex-grow-1 py-4">
+    <h1 class="h2 mb-4">Admin dashboard</h1>
+
+    <div class="row row-cols-1 row-cols-md-2 g-3">
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="card-title h5">My listings</h2>
+                    <p class="card-text text-secondary">Everything for sale in the store: add listings, upload photos,
+                        set colors and sale prices, or hide an item.</p>
+                    <a class="btn btn-primary" th:href="@{/admin/listings}">Manage listings</a>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="card-title h5">Orders</h2>
+                    <p class="card-text text-secondary">Every order placed at checkout, sortable by date, customer
+                        or total.</p>
+                    <a class="btn btn-outline-primary" th:href="@{/admin/orders}">View orders</a>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="card-title h5">Site appearance</h2>
+                    <p class="card-text text-secondary">Change the store's name, colors and font.</p>
+                    <a class="btn btn-outline-primary" th:href="@{/admin/appearance}">Edit appearance</a>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="card-title h5">User accounts</h2>
+                    <p class="card-text text-secondary">See every account, create or edit accounts, change roles,
+                        set new passwords, and delete accounts that have no orders.</p>
+                    <a class="btn btn-outline-primary" th:href="@{/admin/users}">Manage accounts</a>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="card-title h5">Discount codes</h2>
+                    <p class="card-text text-secondary">Create percent-off codes shoppers can enter in their cart,
+                        change their discount, or delete them.</p>
+                    <a class="btn btn-outline-primary" th:href="@{/admin/discounts}">Manage codes</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

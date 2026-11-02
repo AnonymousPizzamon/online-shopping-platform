@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('User accounts', ~{::main})}" lang="en">
+<body>
+<main class="container flex-grow-1 py-4">
+    <a th:href="@{/admin}" class="link-secondary">&larr; Admin dashboard</a>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 mb-4">
+        <h1 class="h2 mb-0">User accounts</h1>
+        <a th:href="@{/admin/users/new}" class="btn btn-primary btn-sm">+ New account</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" role="alert" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}"></div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+            <tr><th>Username</th><th>Name</th><th>Role</th><th>Orders</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${users}" th:with="orders=${orderCounts.getOrDefault(u.id, 0L)}, self=${u.username == currentUser}">
+                <td>
+                    <span class="fw-semibold" th:text="${u.username}">username</span>
+                    <span th:if="${self}" class="badge text-bg-light border ms-1">You</span>
+                </td>
+                <td th:text="${u.name}">Name</td>
+                <td>
+                    <span th:if="${u.admin}" class="badge text-bg-primary">Admin</span>
+                    <span th:unless="${u.admin}" class="badge text-bg-secondary">Customer</span>
+                </td>
+                <td th:text="${orders}">0</td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/users/{id}/edit(id=${u.id})}">Edit</a>
+                    <form th:if="${!self and orders == 0}" class="d-inline" method="post"
+                          th:action="@{/admin/users/{id}/delete(id=${u.id})}"
+                          th:data-confirm="|Delete the account ${u.username}? This can't be undone.|"
+                          data-confirm-button="Delete">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="small text-secondary">Accounts with orders can't be deleted, because their orders still point at them.</p>
+</main>
+</body>
+</html>

@@ -29,7 +29,11 @@
 
                             <div class="flex-grow-1">
                                 <div class="d-flex justify-content-between">
-                                    <h2 class="h6 mb-1" th:text="${item.name}">Item name</h2>
+                                    <div>
+                                        <h2 class="h6 mb-1" th:text="${item.name}">Item name</h2>
+                                        <div class="small text-secondary" th:unless="${item.options.isEmpty()}"
+                                             th:text="${item.options}">Color: Red</div>
+                                    </div>
 
                                     <div class="text-end">
                                         <span th:if="${item.onSale}" class="text-decoration-line-through text-secondary small me-1"
@@ -44,7 +48,7 @@
                                     <!-- Quantity stepper: each button submits the new quantity to
                                          /cart/update; 0 removes the line, and the service caps at stock. -->
                                     <form th:action="@{/cart/update}" method="post" class="d-flex align-items-center">
-                                        <input type="hidden" name="itemId" th:value="${item.id}">
+                                        <input type="hidden" name="line" th:value="${item.lineKey}">
                                         <div class="input-group input-group-sm" style="width: 110px;">
                                             <button class="btn btn-outline-secondary" type="submit"
                                                     name="quantity" th:value="${item.quantity - 1}" aria-label="Decrease quantity">-</button>
@@ -61,7 +65,7 @@
                                               th:text="'Line total: $' + ${#numbers.formatDecimal(item.lineTotal, 1, 2)}">$0.00</span>
 
                                         <form th:action="@{/cart/remove}" method="post">
-                                            <input type="hidden" name="itemId" th:value="${item.id}">
+                                            <input type="hidden" name="line" th:value="${item.lineKey}">
                                             <button type="submit" class="btn btn-sm btn-link text-danger p-0">Remove</button>
                                         </form>
                                     </div>

@@ -49,3 +49,6 @@ crash.*.log
 .claude/
 .env
 *.log
+
+# Marketplace listing photos (local runs)
+uploads/

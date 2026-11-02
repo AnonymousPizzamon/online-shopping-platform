@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Order ' + ${order.orderNumber}, ~{::main})}" lang="en">
+<body>
+<main class="container flex-grow-1 py-4" style="max-width: 900px;">
+    <a th:href="@{/admin/orders(status=${order.open} ? 'open' : 'completed', sort=${sort})}"
+       class="link-secondary">&larr; Back to orders</a>
+
+    <div th:if="${successMessage}" class="alert alert-success mt-3" role="alert" th:text="${successMessage}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mt-3 mb-4">
+        <div>
+            <h1 class="h2 mb-1">Order <span th:text="${order.orderNumber}">T9-00001</span></h1>
+            <span th:if="${order.open}" class="badge text-bg-primary">Open</span>
+            <span th:unless="${order.open}" class="badge text-bg-success">Completed</span>
+        </div>
+        <div>
+            <form th:if="${order.open}" th:action="@{/admin/orders/{id}/complete(id=${order.id})}" method="post">
+                <input type="hidden" name="sort" th:value="${sort}">
+                <input type="hidden" name="returnTo" value="detail">
+                <button type="submit" class="btn btn-success">Mark as complete</button>
+            </form>
+            <form th:unless="${order.open}" th:action="@{/admin/orders/{id}/reopen(id=${order.id})}" method="post">
+                <input type="hidden" name="sort" th:value="${sort}">
+                <input type="hidden" name="returnTo" value="detail">
+                <button type="submit" class="btn btn-outline-secondary">Move back to open</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 text-secondary">Order</h2>
+                    <dl class="mb-0 small">
+                        <dt>Order number</dt>
+                        <dd th:text="${order.orderNumber}">T9-00001</dd>
+                        <dt>Ordered</dt>
+                        <dd th:text="${#temporals.format(order.placedAt, 'MMM d, yyyy h:mm a')}">date</dd>
+                        <th:block th:if="${order.completedAt}">
+                            <dt>Completed</dt>
+                            <dd class="mb-0" th:text="${#temporals.format(order.completedAt, 'MMM d, yyyy h:mm a')}">date</dd>
+                        </th:block>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 text-secondary">Customer</h2>
+                    <div class="fw-semibold" th:text="${order.customer.name}">Name</div>
+                    <div class="small text-secondary" th:text="${order.customer.username}">username</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 text-secondary">Ship to</h2>
+                    <address class="mb-0 small" th:if="${order.shippingAddress}" th:object="${order.shippingAddress}">
+                        <span class="fw-semibold" th:text="*{fullName}">Name</span><br>
+                        <span th:text="*{street}">Street</span><br>
+                        <span th:text="|*{city}, *{state} *{zip}|">City, ST 00000</span>
+                    </address>
+                    <p th:unless="${order.shippingAddress}" class="small text-secondary mb-0">
+                        No address on file. This order was placed before checkout saved addresses.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <h2 class="h6 text-secondary mb-3">Items</h2>
+            <ul class="list-group list-group-flush mb-3">
+                <li class="list-group-item d-flex gap-3 align-items-center px-0" th:each="line : ${order.items}">
+                    <img th:src="@{'/images/' + ${line.item.imageFile}}" class="rounded border"
+                         style="width: 56px; height: 56px; object-fit: cover;" th:alt="${line.item.name}">
+                    <div class="flex-grow-1">
+                        <a class="fw-semibold text-decoration-none" th:href="@{/admin/listings/{id}/edit(id=${line.item.id})}"
+                           th:text="${line.item.name}">Item</a>
+                        <div class="small" th:if="${line.options}" th:text="${line.options}">Color: Red</div>
+                        <div class="small text-secondary">
+                            Qty <span th:text="${line.quantity}">1</span>
+                            @ <span th:text="'$' + ${#numbers.formatDecimal(line.unitPrice, 1, 2)}">$0.00</span>
+                        </div>
+                    </div>
+                    <span class="fw-semibold" th:text="'$' + ${#numbers.formatDecimal(line.lineTotal, 1, 2)}">$0.00</span>
+                </li>
+            </ul>
+
+            <dl class="row small mb-0 ms-auto" style="max-width: 320px;">
+                <dt class="col-7 fw-normal">Subtotal</dt>
+                <dd class="col-5 text-end" th:text="'$' + ${#numbers.formatDecimal(order.subtotal, 1, 2)}">$0.00</dd>
+                <th:block th:if="${order.discountAmount.signum() > 0}">
+                    <dt class="col-7 fw-normal">Discount</dt>
+                    <dd class="col-5 text-end text-success"
+                        th:text="'−$' + ${#numbers.formatDecimal(order.discountAmount, 1, 2)}">−$0.00</dd>
+                </th:block>
+                <dt class="col-7 fw-normal">Tax</dt>
+                <dd class="col-5 text-end" th:text="'$' + ${#numbers.formatDecimal(order.tax, 1, 2)}">$0.00</dd>
+                <dt class="col-7 border-top pt-2 mt-1">Total</dt>
+                <dd class="col-5 text-end fw-bold border-top pt-2 mt-1"
+                    th:text="'$' + ${#numbers.formatDecimal(order.total, 1, 2)}">$0.00</dd>
+            </dl>
+        </div>
+    </div>
+</main>
+</body>
+</html>

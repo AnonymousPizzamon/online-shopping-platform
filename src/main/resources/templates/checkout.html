@@ -18,29 +18,36 @@
                 <div class="card mb-3">
                     <div class="card-body">
                         <h2 class="h6 mb-3">Shipping Address</h2>
+                        <div th:if="${addressError != null}" class="alert alert-danger py-2" role="alert"
+                             th:text="${addressError}">Please fill in every part of the shipping address.</div>
 
                         <div class="mb-3">
                             <label for="fullName" class="form-label">Full name</label>
-                            <input type="text" id="fullName" name="fullName" class="form-control" required>
+                            <input type="text" id="fullName" name="fullName" class="form-control" maxlength="100" required
+                                   th:value="${param.fullName}">
                         </div>
 
                         <div class="mb-3">
                             <label for="street" class="form-label">Street address</label>
-                            <input type="text" id="street" name="street" class="form-control" required>
+                            <input type="text" id="street" name="street" class="form-control" maxlength="200" required
+                                   th:value="${param.street}">
                         </div>
 
                         <div class="row g-2">
                             <div class="col-md-5 mb-3">
                                 <label for="city" class="form-label">City</label>
-                                <input type="text" id="city" name="city" class="form-control" required>
+                                <input type="text" id="city" name="city" class="form-control" maxlength="100" required
+                                   th:value="${param.city}">
                             </div>
                             <div class="col-md-3 mb-3">
                                 <label for="state" class="form-label">State</label>
-                                <input type="text" id="state" name="state" class="form-control" required>
+                                <input type="text" id="state" name="state" class="form-control" maxlength="50" required
+                                   th:value="${param.state}">
                             </div>
                             <div class="col-md-4 mb-3">
                                 <label for="zip" class="form-label">ZIP code</label>
-                                <input type="text" id="zip" name="zip" class="form-control" required>
+                                <input type="text" id="zip" name="zip" class="form-control" maxlength="20" required
+                                   th:value="${param.zip}">
                             </div>
                         </div>
                     </div>
@@ -106,6 +113,8 @@
                             <span>
                                 <span th:text="${item.name}">Item name</span>
                                 <span class="text-secondary">&times; <span th:text="${item.quantity}">1</span></span>
+                                <span class="d-block small text-secondary" th:unless="${item.options.isEmpty()}"
+                                      th:text="${item.options}">Color: Red</span>
                                 <span th:if="${item.onSale}" class="badge bg-danger-subtle text-danger ms-1">Sale</span>
                             </span>
                             <span th:text="'$' + ${#numbers.formatDecimal(item.lineTotal, 1, 2)}">$0.00</span>

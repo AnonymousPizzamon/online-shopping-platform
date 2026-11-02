@@ -28,6 +28,8 @@
                                 &times; <span th:text="${line.quantity}">1</span>
                                 @ <span th:text="'$' + ${#numbers.formatDecimal(line.unitPrice, 1, 2)}">$0.00</span>
                             </span>
+                            <span class="d-block small text-secondary" th:if="${line.options}"
+                                  th:text="${line.options}">Color: Red</span>
                         </span>
                         <span th:text="'$' + ${#numbers.formatDecimal(line.lineTotal, 1, 2)}">$0.00</span>
                     </li>

@@ -23,9 +23,11 @@ public class CartItem {
     private final boolean onSale;
     private final int quantity;
     private final int availableQuantity;
+    private final String options;
 
     private CartItem(Long id, String name, String imageFile, BigDecimal unitPrice,
-                     BigDecimal effectivePrice, boolean onSale, int quantity, int availableQuantity) {
+                     BigDecimal effectivePrice, boolean onSale, int quantity, int availableQuantity,
+                     String options) {
         this.id = id;
         this.name = name;
         this.imageFile = imageFile;
@@ -34,10 +36,16 @@ public class CartItem {
         this.onSale = onSale;
         this.quantity = quantity;
         this.availableQuantity = availableQuantity;
+        this.options = options == null ? "" : options;
     }
 
     /** The only place that reads Item getters - adjust here if Item's API differs. */
     public static CartItem from(Item item, int quantity) {
+        return from(item, quantity, "");
+    }
+
+    /** A line for the item with the options the customer picked ("" for none). */
+    public static CartItem from(Item item, int quantity, String options) {
         return new CartItem(
                 item.getId(),
                 item.getName(),
@@ -46,7 +54,8 @@ public class CartItem {
                 item.getEffectivePrice(),
                 item.isOnSale(),
                 quantity,
-                item.getAvailableQuantity());
+                item.getAvailableQuantity(),
+                options);
     }
 
     public Long getId() { return id; }
@@ -68,6 +77,12 @@ public class CartItem {
     public int getQuantity() { return quantity; }
 
     public int getAvailableQuantity() { return availableQuantity; }
+
+    /** What the customer picked, e.g. "Color: Red · Size: M"; "" when nothing. */
+    public String getOptions() { return options; }
+
+    /** Identifies this line to /cart/update and /cart/remove (same item, other options = other line). */
+    public String getLineKey() { return CartService.lineKey(id, options); }
 
     /** True if stock dropped below what's in the cart (admin edited the item). */
     public boolean isOverStock() { return quantity > availableQuantity; }

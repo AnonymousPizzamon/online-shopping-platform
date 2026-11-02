@@ -7,17 +7,21 @@ import edu.utsa.cs3773.shoppingwebappteam9.domain.User;
 import edu.utsa.cs3773.shoppingwebappteam9.domain.UserRepository;
 import edu.utsa.cs3773.shoppingwebappteam9.order.InsufficientStockException;
 import edu.utsa.cs3773.shoppingwebappteam9.domain.Order;
+import edu.utsa.cs3773.shoppingwebappteam9.domain.ShippingAddress;
+import edu.utsa.cs3773.shoppingwebappteam9.order.OrderLine;
 import edu.utsa.cs3773.shoppingwebappteam9.order.OrderService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 /**
  * R3 - Checkout logic. Does NOT decrement stock: placeOrder does that itself
- * (D1), so decrementing here would remove stock twice. No payment or shipping
- * handling - the order is placed, not paid for.
+ * (D1), so decrementing here would remove stock twice. No payment handling -
+ * the order is placed, not paid for. The shipping address is recorded on the
+ * order for the admin's order details page; nothing is actually shipped.
  */
 @Service
 public class CheckoutService {
@@ -60,16 +64,17 @@ public class CheckoutService {
      * discount are cleared. On InsufficientStockException nothing was written,
      * and the cart is left exactly as it was.
      */
-    public Order placeOrder(HttpSession session, String username) throws InsufficientStockException {
-        Map<Long, Integer> quantities = cartService.getQuantitiesByItemId(session);
-        if (quantities.isEmpty()) {
+    public Order placeOrder(HttpSession session, String username, ShippingAddress shippingAddress)
+            throws InsufficientStockException {
+        List<OrderLine> lines = cartService.getLines(session);
+        if (lines.isEmpty()) {
             throw new IllegalStateException("Cannot place an order with an empty cart.");
         }
         User customer = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalStateException("No user found for " + username));
         DiscountCode discount = cartService.resolveDiscount(session); // may be null
 
-        Order order = orderService.placeOrder(quantities, customer, discount);
+        Order order = orderService.placeOrder(lines, customer, discount, shippingAddress);
 
         cartService.clear(session);
         return order;

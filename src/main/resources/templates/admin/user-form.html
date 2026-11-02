@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${user} ? 'Edit account' : 'New account', ~{::main})}" lang="en">
+<body>
+<!-- Serves both "new" and "edit"; ${user} is only set when editing. Passwords are never rendered. -->
+<main class="container flex-grow-1 py-4" style="max-width: 640px;">
+    <a th:href="@{/admin/users}" class="link-secondary">&larr; User accounts</a>
+    <h1 class="h2 mt-2 mb-4" th:text="${user} ? 'Edit ' + ${user.username} : 'New account'">New account</h1>
+
+    <div th:if="${self}" class="alert alert-info small">
+        This is your own account. You can't change your own username or role here, so the store always keeps
+        an admin. Change your username on your <a th:href="@{/account}">Account</a> page.
+    </div>
+
+    <form th:action="${user} ? @{/admin/users/{id}(id=${user.id})} : @{/admin/users}"
+          th:object="${userForm}" method="post">
+        <div class="mb-3">
+            <label class="form-label" for="name">Full name</label>
+            <input type="text" class="form-control" id="name" th:field="*{name}" maxlength="100"
+                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="username">Username</label>
+            <input type="text" class="form-control" id="username" th:field="*{username}" maxlength="30"
+                   th:readonly="${self}" th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="role">Role</label>
+            <!-- A disabled select isn't submitted, so your own role goes in a hidden field. -->
+            <select class="form-select" id="role" th:field="*{role}" th:disabled="${self}">
+                <option th:each="r : ${roles}" th:value="${r}" th:text="${r.name() == 'ADMIN'} ? 'Admin' : 'Customer'">Role</option>
+            </select>
+            <input th:if="${self}" type="hidden" name="role" th:value="*{role}">
+            <div class="form-text">Admins can manage listings, orders, appearance and accounts.</div>
+        </div>
+
+        <th:block th:unless="${user}">
+            <div class="row">
+                <div class="col-sm-6 mb-3">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" autocomplete="new-password"
+                           th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label class="form-label" for="confirmPassword">Confirm password</label>
+                    <input type="password" class="form-control" id="confirmPassword" name="confirmPassword"
+                           autocomplete="new-password">
+                </div>
+            </div>
+            <div class="form-text mb-3">At least 8 characters.</div>
+        </th:block>
+
+        <button type="submit" class="btn btn-primary" th:text="${user} ? 'Save changes' : 'Create account'">Create account</button>
+        <a th:href="@{/admin/users}" class="btn btn-link">Cancel</a>
+    </form>
+
+    <section th:if="${user}" class="mt-5">
+        <h2 class="h5">Set a new password</h2>
+        <div th:if="${passwordError}" class="alert alert-danger" role="alert" th:text="${passwordError}"></div>
+        <form th:action="@{/admin/users/{id}/password(id=${user.id})}" method="post" class="row g-2 align-items-end">
+            <div class="col-sm-5">
+                <label class="form-label small" for="newPassword">New password</label>
+                <input type="password" class="form-control" id="newPassword" name="password" autocomplete="new-password">
+            </div>
+            <div class="col-sm-5">
+                <label class="form-label small" for="confirmNewPassword">Confirm</label>
+                <input type="password" class="form-control" id="confirmNewPassword" name="confirmPassword"
+                       autocomplete="new-password">
+            </div>
+            <div class="col-sm-2">
+                <button type="submit" class="btn btn-outline-primary w-100">Set</button>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

@@ -7,12 +7,25 @@
     <a th:href="@{/}" class="link-secondary">&larr; Back to catalog</a>
     <div class="row g-4 mt-1">
         <div class="col-md-6">
-            <img class="img-fluid rounded border" th:src="@{'/images/' + ${item.imageFile}}"
+            <img id="mainImage" class="img-fluid rounded border" th:src="@{'/images/' + ${item.imageFile}}"
                  th:alt="${item.name}">
+            <!-- Extra photos uploaded through My Listings; clicking one swaps the main image. -->
+            <div class="d-flex gap-2 flex-wrap mt-2" th:if="${item.gallery.size() > 1}">
+                <img th:each="photo : ${item.gallery}" th:src="@{'/images/' + ${photo}}"
+                     class="rounded border" style="width: 72px; height: 72px; object-fit: cover; cursor: pointer;"
+                     alt="" onclick="document.getElementById('mainImage').src = this.src">
+            </div>
         </div>
-        <div class="col-md-6">
+        <!-- canBuy: the add-to-cart form is shown, so choices (Color, Size...) are picked there. -->
+        <div class="col-md-6" th:with="canBuy=${currentUser != null and !isAdmin and item.available}">
             <h1 th:text="${item.name}">Item</h1>
             <p class="lead" th:text="${item.description}">Description</p>
+            <!-- Custom fields added in My Listings, e.g. "Color: Red, Blue". Fields with several
+                 values become choices inside the form below when the shopper can buy. -->
+            <p class="mb-2" th:each="field : ${item.fields}" th:unless="${canBuy and field.values.size() > 1}">
+                <span class="text-secondary me-1" th:text="${field.name} + ':'">Color:</span>
+                <span class="badge text-bg-light border me-1" th:each="value : ${field.values}" th:text="${value}">Red</span>
+            </p>
             <p class="fs-4 fw-semibold">
                 <span th:if="${item.onSale}" class="text-secondary text-decoration-line-through me-2"
                       th:text="'$' + ${#numbers.formatDecimal(item.price, 1, 2)}">$0.00</span>
@@ -22,16 +35,35 @@
             <p th:if="${item.available}"><span class="badge text-bg-success">In stock</span>
                 <span th:text="${item.availableQuantity} + ' available'">1 available</span></p>
             <p th:unless="${item.available}"><span class="badge text-bg-secondary">Out of stock</span></p>
-            <form th:if="${currentUser != null and item.available}" method="post" th:action="@{/cart/add}"
-                  class="d-flex gap-2 align-items-end mt-3" style="max-width: 20rem">
+            <form th:if="${canBuy}" method="post" th:action="@{/cart/add}" class="mt-3" style="max-width: 24rem">
                 <input type="hidden" name="itemId" th:value="${item.id}">
-                <div>
-                    <label for="quantity" class="form-label small text-secondary mb-1">Quantity</label>
-                    <input id="quantity" class="form-control" type="number" name="quantity" value="1"
-                           min="1" th:max="${item.availableQuantity}" style="width: 6rem">
+                <div th:if="${optionError}" class="alert alert-danger py-2" role="alert" th:text="${optionError}">
+                    Please choose a Color.
                 </div>
-                <button class="btn btn-primary flex-grow-1" type="submit">Add to cart</button>
+                <!-- One button group per choice; each sends opt:<field name>=<value> (see CartController). -->
+                <fieldset class="mb-3" th:each="field, fs : ${item.choiceFields}">
+                    <legend class="form-label small text-secondary mb-1" th:text="${field.name}">Color</legend>
+                    <div class="d-flex flex-wrap gap-2">
+                        <th:block th:each="value, vs : ${field.values}">
+                            <input type="radio" class="btn-check" th:name="'opt:' + ${field.name}" th:value="${value}"
+                                   th:id="|opt-${fs.index}-${vs.index}|" autocomplete="off" required>
+                            <label class="btn btn-sm btn-outline-secondary" th:for="|opt-${fs.index}-${vs.index}|"
+                                   th:text="${value}">Red</label>
+                        </th:block>
+                    </div>
+                </fieldset>
+                <div class="d-flex gap-2 align-items-end">
+                    <div>
+                        <label for="quantity" class="form-label small text-secondary mb-1">Quantity</label>
+                        <input id="quantity" class="form-control" type="number" name="quantity" value="1"
+                               min="1" th:max="${item.availableQuantity}" style="width: 6rem">
+                    </div>
+                    <button class="btn btn-primary flex-grow-1" type="submit">Add to cart</button>
+                </div>
             </form>
+            <!-- The admin owns the store, so they get an edit link instead of a cart. -->
+            <a th:if="${isAdmin}" class="btn btn-outline-primary mt-3"
+               th:href="@{/admin/listings/{id}/edit(id=${item.id})}">Edit listing</a>
             <p th:if="${currentUser == null and item.available}" class="mt-3">
                 <a th:href="@{/login}">Sign in</a> to add this to your cart.
             </p>

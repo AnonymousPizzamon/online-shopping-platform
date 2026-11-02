@@ -3,6 +3,7 @@ package edu.utsa.cs3773.shoppingwebappteam9.checkout;
 import edu.utsa.cs3773.shoppingwebappteam9.cart.CartService;
 import edu.utsa.cs3773.shoppingwebappteam9.order.InsufficientStockException;
 import edu.utsa.cs3773.shoppingwebappteam9.domain.Order;
+import edu.utsa.cs3773.shoppingwebappteam9.domain.ShippingAddress;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -61,12 +62,24 @@ public class CheckoutController {
     }
 
     @PostMapping("/checkout/place-order")
-    public String placeOrder(HttpSession session, Authentication authentication, Model model) {
+    public String placeOrder(@RequestParam(defaultValue = "") String fullName,
+                             @RequestParam(defaultValue = "") String street,
+                             @RequestParam(defaultValue = "") String city,
+                             @RequestParam(defaultValue = "") String state,
+                             @RequestParam(defaultValue = "") String zip,
+                             HttpSession session, Authentication authentication, Model model) {
         if (cartService.isEmpty(session)) {
             return "redirect:/cart";
         }
+        ShippingAddress address = new ShippingAddress(fullName, street, city, state, zip);
+        if (address.problem() != null) {
+            // The form re-fills itself from the submitted params.
+            addSummary(model, cartService.summarize(session));
+            model.addAttribute("addressError", address.problem());
+            return "checkout";
+        }
         try {
-            Order order = checkoutService.placeOrder(session, authentication.getName());
+            Order order = checkoutService.placeOrder(session, authentication.getName(), address);
             return "redirect:/orders/" + order.getId();
         } catch (InsufficientStockException e) {
             // Nothing was written and the cart is untouched. Re-render checkout

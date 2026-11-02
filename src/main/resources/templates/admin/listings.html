@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('My listings', ~{::main})}" lang="en">
+<body>
+<main class="container flex-grow-1 py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h1 class="h2 mb-0">My listings</h1>
+        <a th:href="@{/admin/listings/new}" class="btn btn-primary btn-sm">+ New listing</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" role="alert" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}"></div>
+
+    <div th:if="${#lists.isEmpty(items)}" class="text-secondary">
+        Nothing listed yet. <a th:href="@{/admin/listings/new}">Create your first listing</a>.
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3" th:unless="${#lists.isEmpty(items)}">
+        <div class="col" th:each="item : ${items}">
+            <div class="card h-100" th:classappend="${item.active} ? '' : 'opacity-75'">
+                <img th:src="@{'/images/' + ${item.imageFile}}" class="card-img-top" th:alt="${item.name}">
+                <div class="card-body">
+                    <h2 class="card-title h6">
+                        <span th:text="${item.name}">Title</span>
+                        <span th:unless="${item.active}" class="badge text-bg-secondary ms-1">Hidden</span>
+                    </h2>
+                    <p class="card-text fw-semibold mb-1">
+                        <span th:if="${item.onSale}" class="text-secondary text-decoration-line-through me-1"
+                              th:text="'$' + ${#numbers.formatDecimal(item.price, 1, 2)}">$0.00</span>
+                        <span th:classappend="${item.onSale} ? 'text-danger' : ''"
+                              th:text="'$' + ${#numbers.formatDecimal(item.effectivePrice, 1, 2)}">$0.00</span>
+                    </p>
+                    <p class="card-text text-secondary small" th:text="${item.availableQuantity} + ' in stock'">Stock</p>
+                    <a th:href="@{/admin/listings/{id}/edit(id=${item.id})}" class="btn btn-primary btn-sm">Edit</a>
+                    <a th:if="${item.active}" th:href="@{/products/{id}(id=${item.id})}"
+                       class="btn btn-outline-secondary btn-sm">View in store</a>
+                    <form th:if="${item.active}" th:action="@{/admin/listings/{id}/deactivate(id=${item.id})}"
+                          method="post" class="d-inline"
+                          th:data-confirm="|Deactivate ${item.name}? Shoppers will no longer see it.|"
+                          data-confirm-button="Deactivate">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Deactivate</button>
+                    </form>
+                    <form th:unless="${item.active}" th:action="@{/admin/listings/{id}/activate(id=${item.id})}"
+                          method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-success btn-sm">Activate</button>
+                    </form>
+                    <form th:unless="${item.active}" th:action="@{/admin/listings/{id}/delete(id=${item.id})}"
+                          method="post" class="d-inline"
+                          th:data-confirm="|Delete ${item.name} for good? This can't be undone.|"
+                          data-confirm-button="Delete">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

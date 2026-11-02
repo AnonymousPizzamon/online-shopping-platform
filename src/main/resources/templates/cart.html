@@ -9,6 +9,10 @@
         That discount code isn't valid.
     </div>
 
+    <div th:if="${itemsRemoved}" class="alert alert-info" role="alert">
+        Some items were removed from your cart because they are no longer available.
+    </div>
+
     <div th:if="${cartItems == null or cartItems.isEmpty()}" class="text-secondary">
         Your cart is empty. <a th:href="@{/}">Continue shopping</a>.
     </div>
@@ -37,17 +41,18 @@
                                 </div>
 
                                 <div class="d-flex align-items-center justify-content-between mt-2">
-                                    <!-- Quantity stepper: posts to /cart/update, which mutates the
-                                         session-held mock cart. Real per-item persistence lands in Sprint 1. -->
+                                    <!-- Quantity stepper: each button submits the new quantity to
+                                         /cart/update; 0 removes the line, and the service caps at stock. -->
                                     <form th:action="@{/cart/update}" method="post" class="d-flex align-items-center">
                                         <input type="hidden" name="itemId" th:value="${item.id}">
                                         <div class="input-group input-group-sm" style="width: 110px;">
                                             <button class="btn btn-outline-secondary" type="submit"
-                                                    name="action" value="decrement" aria-label="Decrease quantity">-</button>
+                                                    name="quantity" th:value="${item.quantity - 1}" aria-label="Decrease quantity">-</button>
                                             <input type="text" class="form-control text-center"
                                                    th:value="${item.quantity}" readonly aria-label="Quantity">
                                             <button class="btn btn-outline-secondary" type="submit"
-                                                    name="action" value="increment" aria-label="Increase quantity">+</button>
+                                                    name="quantity" th:value="${item.quantity + 1}" aria-label="Increase quantity"
+                                                    th:disabled="${item.quantity >= item.availableQuantity}">+</button>
                                         </div>
                                     </form>
 
@@ -74,7 +79,8 @@
                 <div class="card-body">
                     <h2 class="h6 mb-3">Order Summary</h2>
 
-                    <form th:action="@{/cart/discount}" method="post" class="mb-3">
+                    <form th:action="@{/checkout/apply-discount}" method="post" class="mb-3">
+                        <input type="hidden" name="returnTo" value="cart">
                         <label for="discountCode" class="form-label small text-secondary">Discount code</label>
                         <div class="input-group">
                             <input type="text" id="discountCode" name="code" class="form-control"
@@ -85,20 +91,20 @@
 
                     <dl class="row small mb-0">
                         <dt class="col-7">Subtotal</dt>
-                        <dd class="col-5 text-end" th:text="'$' + ${#numbers.formatDecimal(subtotal, 1, 2)}">$0.00</dd>
+                        <dd class="col-5 text-end" th:text="'$' + ${#numbers.formatDecimal(totals.subtotal, 1, 2)}">$0.00</dd>
 
-                        <dt class="col-7" th:if="${discountAmount != null and discountAmount > 0}">
+                        <dt class="col-7" th:if="${totals.discountAmount > 0}">
                             Discount <span th:text="'(' + ${discountCode} + ')'"></span>
                         </dt>
-                        <dd class="col-5 text-end text-success" th:if="${discountAmount != null and discountAmount > 0}"
-                            th:text="'-$' + ${#numbers.formatDecimal(discountAmount, 1, 2)}">-$0.00</dd>
+                        <dd class="col-5 text-end text-success" th:if="${totals.discountAmount > 0}"
+                            th:text="'-$' + ${#numbers.formatDecimal(totals.discountAmount, 1, 2)}">-$0.00</dd>
 
                         <dt class="col-7">Tax (8.25%)</dt>
-                        <dd class="col-5 text-end" th:text="'$' + ${#numbers.formatDecimal(tax, 1, 2)}">$0.00</dd>
+                        <dd class="col-5 text-end" th:text="'$' + ${#numbers.formatDecimal(totals.tax, 1, 2)}">$0.00</dd>
 
                         <dt class="col-7 fw-semibold border-top pt-2 mt-2">Total</dt>
                         <dd class="col-5 text-end fw-semibold border-top pt-2 mt-2"
-                            th:text="'$' + ${#numbers.formatDecimal(total, 1, 2)}">$0.00</dd>
+                            th:text="'$' + ${#numbers.formatDecimal(totals.total, 1, 2)}">$0.00</dd>
                     </dl>
 
                     <a th:href="@{/checkout}" class="btn btn-primary w-100 mt-3">Proceed to Checkout</a>

@@ -32,6 +32,9 @@
 
             <ul class="navbar-nav align-items-md-center">
                 <li class="nav-item" th:if="${currentUser}">
+                    <a class="nav-link" th:href="@{/cart}">Cart</a>
+                </li>
+                <li class="nav-item" th:if="${currentUser}">
                     <a class="nav-link" th:href="@{/account}" th:text="${currentUser}">user</a>
                 </li>
                 <li class="nav-item" th:if="${currentUser}">

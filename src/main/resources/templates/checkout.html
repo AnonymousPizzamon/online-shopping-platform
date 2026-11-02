@@ -116,9 +116,11 @@
                         <dt class="col-7">Subtotal</dt>
                         <dd class="col-5 text-end" th:text="'$' + ${#numbers.formatDecimal(totals.subtotal, 1, 2)}">$0.00</dd>
 
-                        <dt class="col-7" th:if="${totals.discount > 0}">Discount</dt>
-                        <dd class="col-5 text-end text-success" th:if="${totals.discount > 0}"
-                            th:text="'-$' + ${#numbers.formatDecimal(totals.discount, 1, 2)}">-$0.00</dd>
+                        <dt class="col-7" th:if="${totals.discountAmount > 0}">
+                            Discount <span th:text="'(' + ${discountCode} + ')'"></span>
+                        </dt>
+                        <dd class="col-5 text-end text-success" th:if="${totals.discountAmount > 0}"
+                            th:text="'-$' + ${#numbers.formatDecimal(totals.discountAmount, 1, 2)}">-$0.00</dd>
 
                         <dt class="col-7">Tax (8.25%)</dt>
                         <dd class="col-5 text-end" th:text="'$' + ${#numbers.formatDecimal(totals.tax, 1, 2)}">$0.00</dd>

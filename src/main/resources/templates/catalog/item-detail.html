@@ -22,6 +22,19 @@
             <p th:if="${item.available}"><span class="badge text-bg-success">In stock</span>
                 <span th:text="${item.availableQuantity} + ' available'">1 available</span></p>
             <p th:unless="${item.available}"><span class="badge text-bg-secondary">Out of stock</span></p>
+            <form th:if="${currentUser != null and item.available}" method="post" th:action="@{/cart/add}"
+                  class="d-flex gap-2 align-items-end mt-3" style="max-width: 20rem">
+                <input type="hidden" name="itemId" th:value="${item.id}">
+                <div>
+                    <label for="quantity" class="form-label small text-secondary mb-1">Quantity</label>
+                    <input id="quantity" class="form-control" type="number" name="quantity" value="1"
+                           min="1" th:max="${item.availableQuantity}" style="width: 6rem">
+                </div>
+                <button class="btn btn-primary flex-grow-1" type="submit">Add to cart</button>
+            </form>
+            <p th:if="${currentUser == null and item.available}" class="mt-3">
+                <a th:href="@{/login}">Sign in</a> to add this to your cart.
+            </p>
         </div>
     </div>
 </main>

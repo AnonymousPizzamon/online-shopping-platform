@@ -77,6 +77,12 @@
                             <span class="visually-hidden"
                                   th:text="${item.availableQuantity} + ' available'">0 available</span>
                         </p>
+                        <!-- Raised above the card's stretched-link so the button gets the click. -->
+                        <form th:if="${currentUser != null and item.available}" method="post"
+                              th:action="@{/cart/add}" class="mt-3 position-relative" style="z-index: 2">
+                            <input type="hidden" name="itemId" th:value="${item.id}">
+                            <button class="btn btn-primary btn-sm w-100" type="submit">Add to cart</button>
+                        </form>
                     </div>
                 </article>
             </div>

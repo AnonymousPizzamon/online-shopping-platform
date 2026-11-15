@@ -1,8 +1,12 @@
 package edu.utsa.cs3773.shoppingwebappteam9.admin;
 
 import edu.utsa.cs3773.shoppingwebappteam9.TestcontainersConfiguration;
+import edu.utsa.cs3773.shoppingwebappteam9.catalog.Item;
+import edu.utsa.cs3773.shoppingwebappteam9.catalog.ItemRepository;
 import edu.utsa.cs3773.shoppingwebappteam9.domain.Order;
 import edu.utsa.cs3773.shoppingwebappteam9.order.OrderRepository;
+import java.math.BigDecimal;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -35,11 +39,18 @@ class OrderDetailFlowTests {
     @Autowired
     private OrderRepository orderRepository;
 
+    @Autowired
+    private ItemRepository itemRepository;
+
     @Test
     void checkoutAddressShowsOnTheAdminOrderDetails() throws Exception {
+        // Own item: tests share one DB, so ordering a seeded item changes stock other tests check.
+        Item item = itemRepository.save(new Item("Order detail item " + UUID.randomUUID(),
+                "For OrderDetailFlowTests", new BigDecimal("8.00"), null, 5, "product-placeholder.svg"));
+
         MockHttpSession session = new MockHttpSession();
         mockMvc.perform(post("/cart/add").session(session).with(csrf()).with(user("taylor"))
-                .param("itemId", "1").param("quantity", "2"));
+                .param("itemId", item.getId().toString()).param("quantity", "2"));
 
         // A missing address part is refused and the form keeps what was typed.
         mockMvc.perform(post("/checkout/place-order").session(session).with(csrf()).with(user("taylor"))
@@ -67,7 +78,7 @@ class OrderDetailFlowTests {
                 .andExpect(content().string(containsString("742 Evergreen Terrace")))
                 .andExpect(content().string(containsString("Springfield, IL 62704")))
                 .andExpect(content().string(containsString("Taylor Nguyen")))
-                .andExpect(content().string(containsString("Coffee Mug")))
+                .andExpect(content().string(containsString(item.getName())))
                 .andExpect(content().string(containsString("Mark as complete")));
 
         // Completing from the details page stays on it.

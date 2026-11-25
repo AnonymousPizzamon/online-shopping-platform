@@ -11,9 +11,17 @@ variable "project" {
 }
 
 variable "github_repo" {
-  description = "owner/repo that is allowed to assume the deploy role."
+  # This repo has GitHub's immutable subject claims turned on, so the OIDC
+  # token's sub is NOT plain owner/repo -- each name carries its numeric id:
+  #   repo:<org>@<org_id>/<repo>@<repo_id>:ref:refs/heads/main
+  # The ids are what make the claim immutable: renaming the org or the repo
+  # cannot silently hand this role to a different one. A plain owner/repo
+  # value here fails with "Not authorized to perform sts:AssumeRoleWithWebIdentity".
+  # Check the live value with:
+  #   gh api repos/<owner>/<repo>/actions/oidc/customization/sub
+  description = "owner@org_id/repo@repo_id that is allowed to assume the deploy role."
   type        = string
-  default     = "Software-Engineering1-project/ShoppingWebAppTeam9"
+  default     = "Software-Engineering1-project@323814001/ShoppingWebAppTeam9@1357783900"
 }
 
 variable "container_port" {

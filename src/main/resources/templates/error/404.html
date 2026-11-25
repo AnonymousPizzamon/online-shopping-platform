@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: layout('Product not found', ~{::main})}" lang="en">
+      th:replace="~{fragments/layout :: layout('Page not found', ~{::main})}" lang="en">
 <body>
 <main class="container flex-grow-1 py-5 text-center">
-    <h1 class="h2">Product not found</h1>
-    <p class="text-secondary">This product may have been removed or is no longer available.</p>
+    <h1 class="h2">Page not found</h1>
+    <p class="text-secondary">The page you're looking for doesn't exist or is no longer available.</p>
     <a class="btn btn-primary" th:href="@{/}">Return to catalog</a>
 </main>
 </body>

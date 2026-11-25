@@ -30,6 +30,26 @@ resource "aws_ecs_task_definition" "app" {
     cpu_architecture        = "X86_64"
   }
 
+  # Listing photos survive here instead of in the container's ephemeral layer.
+  # See efs.tf for why. Not part of container_definitions, so the
+  # ignore_changes below does not cover it.
+  volume {
+    name = "uploads"
+
+    efs_volume_configuration {
+      file_system_id     = aws_efs_file_system.uploads.id
+      transit_encryption = "ENABLED"
+
+      authorization_config {
+        access_point_id = aws_efs_access_point.uploads.id
+        # Access is already restricted to the app security group and the
+        # access point pins uid/gid; IAM auth would add a second failure mode
+        # for no isolation this project does not already have.
+        iam = "DISABLED"
+      }
+    }
+  }
+
   container_definitions = jsonencode([{
     name      = "app"
     image     = "${aws_ecr_repository.app.repository_url}:bootstrap"
@@ -40,6 +60,26 @@ resource "aws_ecs_task_definition" "app" {
       protocol      = "tcp"
     }]
 
+    mountPoints = [{
+      sourceVolume  = "uploads"
+      containerPath = "/app/uploads"
+      readOnly      = false
+    }]
+
+    # Without this ECS only knows the process is alive, and a Spring boot
+    # failure would register as a successful deploy -- the workflow passes
+    # wait-for-service-stability, so the check is what gives that any meaning.
+    # /actuator/health/liveness reports context state only, deliberately not
+    # RDS reachability: with one task and no load balancer, failing on a
+    # database blip restarts the container straight back into the same blip.
+    healthCheck = {
+      command     = ["CMD-SHELL", "curl -fsS http://localhost:${var.container_port}/actuator/health/liveness || exit 1"]
+      interval    = 30
+      timeout     = 5
+      retries     = 3
+      startPeriod = 90 # JVM start, Hibernate schema update, then data.sql
+    }
+
     environment = [
       {
         name  = "SPRING_DATASOURCE_URL"
@@ -48,6 +88,16 @@ resource "aws_ecs_task_definition" "app" {
       {
         name  = "SPRING_DATASOURCE_USERNAME"
         value = var.db_username
+      },
+      # Turns off template re-parsing, SQL debug logging into CloudWatch, and
+      # devtools. See src/main/resources/application-prod.properties.
+      {
+        name  = "SPRING_PROFILES_ACTIVE"
+        value = "prod"
+      },
+      {
+        name  = "APP_UPLOAD_DIR"
+        value = "/app/uploads"
       },
     ]
 

@@ -57,3 +57,19 @@ variable "db_username" {
   type    = string
   default = "shop"
 }
+
+variable "budget_limit" {
+  description = "Monthly USD ceiling before the budget alarm fires. The stack's steady state is under a dollar a month when torn down between demos."
+  type        = string
+  default     = "5"
+}
+
+variable "alert_email" {
+  # Deliberately empty: a personal address does not belong in a repo six
+  # people can read. Set it in terraform.tfvars, which .gitignore excludes.
+  # With no address the budget is still created and visible in the console,
+  # it just cannot email anyone.
+  description = "Address the budget alarm notifies. Empty disables the notifications."
+  type        = string
+  default     = ""
+}

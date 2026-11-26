@@ -132,6 +132,36 @@ data "aws_iam_policy_document" "deploy" {
     actions   = ["iam:PassRole"]
     resources = [aws_iam_role.task_execution.arn, aws_iam_role.task.arn]
   }
+
+  # The deploy's last step prints the running task's public IP into the job
+  # summary. Without these the rollout goes green and the workflow then fails
+  # on a purely cosmetic step, which reads as a broken deploy when it is not.
+  statement {
+    sid = "ReadRunningTask"
+    actions = [
+      "ecs:ListTasks",
+      "ecs:DescribeTasks",
+    ]
+    # Task ARNs are generated per task, so there is nothing stable to name
+    # here. The condition does the scoping instead: this role can only look
+    # inside this project's cluster.
+    resources = ["*"]
+
+    condition {
+      test     = "ArnEquals"
+      variable = "ecs:cluster"
+      values   = [aws_ecs_cluster.main.arn]
+    }
+  }
+
+  # EC2 Describe* actions take no resource-level permissions -- AWS accepts
+  # only "*". It is read-only and exposes no secret, but it is the one
+  # genuinely unscoped grant in this policy, so it stands alone and named.
+  statement {
+    sid       = "ResolveTaskPublicIp"
+    actions   = ["ec2:DescribeNetworkInterfaces"]
+    resources = ["*"]
+  }
 }
 
 resource "aws_iam_role_policy" "github_deploy" {

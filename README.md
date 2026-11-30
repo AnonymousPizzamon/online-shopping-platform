@@ -15,6 +15,8 @@ others are lookups — go to them when the question comes up, not before.
 | [`TeamDocs/TEAM_PLAN.md`](TeamDocs/TEAM_PLAN.md) | The schedule — what happens each week, who does it | Once, then at the start of each sprint |
 | [`TeamDocs/SCHEMA.md`](TeamDocs/SCHEMA.md) | The database tables, and **five open decisions** | Once — reply to the decisions, then only when the data model comes up |
 | [`TeamDocs/CONTRACTS.md`](TeamDocs/CONTRACTS.md) | Which names you may invent vs. which are fixed | Look up while coding |
+| [`infra/terraform/README.md`](infra/terraform/README.md) | The AWS stack — bootstrap, costs, scaling down, teardown | Before touching infra, or when a deploy misbehaves |
+| [`docs/adr/`](docs/adr/) | Why the two biggest technical calls were made the way they were | When the reasoning behind a decision comes up |
 | `templates/README.md` | What to call a new page | When adding a template |
 | `package-info.java` in each folder | Who owns this folder, what it must do | When you open an unfamiliar folder |
 
@@ -150,7 +152,7 @@ Usually a file that was never committed. Check `git status` for untracked files 
 Locked in Week 1. These are not style preferences — breaking them causes rework.
 
 - **Money is `BigDecimal`, never `double` or `float`.** Floating point produces wrong totals, and the 8.25% tax has to be exact.
-- **Item images go in `src/main/resources/static/images/`.** The database stores only the filename; the admin form takes a filename or a URL string. No file-upload handling.
+- **The database stores an image reference, never image bytes.** Seed and catalog images live in `src/main/resources/static/images/` and are referenced by filename. Photos uploaded through admin My Listings — added after this rule was written — are saved to `app.upload-dir` under a generated name and stored as `uploads/{name}`, so `'/images/' + imageFile` renders both kinds with no change to any template. On AWS that directory is the EFS mount; see §10.
 - **Postgres in Docker from day one — tests included.** No H2, no in-memory substitute. Dialect differences only surface at integration, which is the worst time to find them.
 - **`docker compose up --build` is the whole setup on a new machine.** If it takes more than that, fix the compose file.
 - **Server-rendered Thymeleaf only.** No REST API layer, no JWT, no npm, no separate frontend build. Controllers return pages.
@@ -254,8 +256,14 @@ the checklist won't reward:
 - **A customer-facing order history page.** Order history is an *admin*
   requirement (A7). Customers are only required to register, edit their
   account, and place an order.
-- Email or notifications, product reviews, wishlists, file uploads (item
-  images are referenced by filename), a REST API, or a separate frontend.
+- Email or notifications, product reviews, wishlists, a REST API, or a
+  separate frontend.
+
+Photo upload was on that list and got built anyway, late, in admin My
+Listings, and it was not free: Fargate disks are ephemeral, so keeping the
+photos meant adding an EFS volume to the infrastructure after the fact
+(`infra/terraform/efs.tf`, §10). It is on record here as what an out-of-scope
+feature actually costs, not as permission for the next one.
 
 If you think something here is genuinely needed, raise it with the team before
 writing it — bonus points exist, but only after every row above is green.
@@ -297,7 +305,8 @@ src/main/resources/
   static/images/              item images, referenced by filename
 src/test/                     tests; TestcontainersConfiguration starts real Postgres
 docs/adr/                     architecture decision records
-.github/workflows/           CI build and tests on every push to main
+infra/terraform/              AWS infrastructure as code                R5  Alden
+.github/workflows/            ci.yml tests every push and PR; deploy.yml ships main to AWS
 compose.yaml                  app + Postgres
 Dockerfile                    multi-stage build (JDK 21 build, JRE 21 runtime)
 TeamDocs/                     team plan, tech stack, role docs
@@ -307,6 +316,74 @@ TeamDocs/                     team plan, tech stack, role docs
 
 Datasource settings in `application.properties` point at `localhost` for IDE runs. Compose overrides them with `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`, so the same build works in both places.
 
-Schema is managed by `spring.jpa.hibernate.ddl-auto=update` for now. Before the AWS deploy this moves to a migration tool so schema changes are reviewable.
+Schema is still managed by `spring.jpa.hibernate.ddl-auto=update`, on AWS as well as locally — the move to a migration tool before the deploy never happened. Hibernate creates and updates the tables at startup, and `data.sql` reseeds users and discount codes on every boot.
 
-Credentials in `compose.yaml` are local-development only. Real secrets go in environment variables on the deploy target, never in the repo.
+`SPRING_PROFILES_ACTIVE=prod` on the ECS task layers [`application-prod.properties`](src/main/resources/application-prod.properties) over the defaults: Thymeleaf caching on, SQL logging down to `warn`, DevTools off, uploads at `/app/uploads`, and only the health endpoints exposed.
+
+Credentials in `compose.yaml` are local-development only. On AWS the database password is generated by Terraform, kept in Secrets Manager, and injected into the container by the ECS agent at task start — it is never in the repo, never in the task definition, and never in a Terraform output.
+
+## 10. Deployment
+
+Merge to `main` and the new build goes live on AWS without anyone running a command. The pipeline is [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml); everything it deploys onto is declared in [`infra/terraform/`](infra/terraform/).
+
+### One image, two places
+
+`docker compose up --build` builds the same image that ships to AWS. The [`Dockerfile`](Dockerfile) is a two-stage build: a JDK 21 stage runs `mvnw package`, then the runtime stage copies only the jar onto a JRE 21 base, so no compiler and no source ship in the final image. It runs as a non-root user with UID/GID 10001 — pinned, because the EFS access point on AWS forces that same UID onto every uploaded file, and if the two numbers drift the app gets a permission error on its first upload.
+
+Locally, [`compose.yaml`](compose.yaml) runs that image beside a `postgres:16` container and waits for `pg_isready` before starting the app. On AWS the container is identical. Only the environment differs: the datasource URL points at RDS, `SPRING_PROFILES_ACTIVE=prod` is set, and the password arrives from Secrets Manager instead of being written in a file.
+
+### What runs on AWS
+
+```
+browser ──HTTP :8080──> Fargate task  (0.5 vCPU / 1 GB, public subnet, public IP)
+                           ├── JDBC ──> RDS PostgreSQL 16  (private subnets, no internet route)
+                           ├── NFS  ──> EFS /app/uploads   (listing photos)
+                           └── logs ──> CloudWatch  /ecs/team9shop
+```
+
+| Service | What it does here |
+|---------|-------------------|
+| **ECS Fargate** | Runs the container — one task, 0.5 vCPU / 1 GB, no servers to patch |
+| **ECR** | Stores the images. Scanned on push, last 10 kept |
+| **RDS PostgreSQL 16** | The database. `db.t4g.micro`, encrypted, private, not reachable from the internet |
+| **EFS** | Uploaded listing photos, mounted at `/app/uploads`. Fargate disks are ephemeral, so without this every deploy would delete the photos while the `items` rows still pointed at them |
+| **Secrets Manager** | The database password, generated by Terraform and injected at task start |
+| **CloudWatch Logs** | Container output, 7-day retention |
+| **AWS Budgets** | A $5 monthly ceiling. With an address set in `terraform.tfvars` it emails when actual spend passes 80% or the month's forecast passes 100% |
+
+No load balancer and no NAT Gateway. A NAT Gateway alone would cost more than the rest of the stack put together, and a public IP plus a security group that admits only port 8080 gets the same isolation here. The consequences are accepted in [`docs/adr/0002-aws-deploy-architecture.md`](docs/adr/0002-aws-deploy-architecture.md): traffic is HTTP-only, and the address changes on every deploy.
+
+### Shipping a change
+
+Merge to `main`, and the workflow:
+
+1. Asks GitHub for an OIDC token and trades it with AWS for short-lived credentials. There are no AWS access keys in GitHub — the role's trust policy accepts only tokens issued for `refs/heads/main` of this repo, so a branch or a fork cannot assume it.
+2. Builds the image and pushes it to ECR, tagged with the 12-character commit SHA as well as `latest`.
+3. Reads the task definition that is live right now, swaps in the new image, and registers that as a new revision.
+4. Updates the service and waits for the rollout to stabilize. If the container never passes its health check the job fails, instead of going green on a broken deploy.
+5. Prints the app's URL into the job summary.
+
+Deploys do not overlap — the workflow holds a `deploy-main` concurrency group, so a second merge queues behind the first.
+
+Two things to expect:
+
+- **A short outage on every deploy.** One task and no load balancer means the old task stops before the replacement starts (`deployment_minimum_healthy_percent = 0` in `ecs.tf`). The new task needs a JVM start, a Hibernate schema update, and `data.sql` before it answers; the health check gives it 90 seconds.
+- **A new URL every deploy.** Take it from the workflow's job summary, or run `terraform output -raw find_app_url` and execute the command it prints.
+
+Logs are in CloudWatch under `/ecs/team9shop`, which is the first place to look when a deploy goes green but the site does not answer.
+
+### Changing the infrastructure
+
+Nothing on AWS was clicked together in the console. Ten `.tf` files, one per concern — `network.tf`, `ecs.tf`, `rds.tf`, `efs.tf`, `ecr.tf`, `iam.tf`, `budget.tf`, plus `variables.tf`, `outputs.tf`, and `versions.tf`.
+
+```bash
+cd infra/terraform
+terraform plan     # read this before applying
+terraform apply
+```
+
+R5 owns this and is the only one who applies: state is a local file, and two people running `apply` would corrupt it. State and `*.tfvars` are gitignored and must stay that way — state holds the generated database password in plaintext.
+
+Screenshots of the running stack, and what each one is evidence of, are in [`docs/deployment/README.md`](docs/deployment/README.md).
+
+Left running, the stack costs roughly $35 a month, so it is not meant to sit idle between demos. Scaling the service to zero only stops the Fargate half; RDS bills whether a task is running or not. Bootstrap, per-resource costs, and teardown are in [`infra/terraform/README.md`](infra/terraform/README.md).

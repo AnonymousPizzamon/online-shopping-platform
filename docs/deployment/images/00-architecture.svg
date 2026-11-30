@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1340 960" width="1340" height="960" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#8a8a86"/>
+    </marker>
+    <marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#aeaea8"/>
+    </marker>
+  </defs>
+
+  <rect width="1340" height="960" fill="#ffffff"/>
+
+  <!-- ── title ─────────────────────────────────────────────── -->
+  <text x="40" y="44" font-size="25" font-weight="700" fill="#16160f">A push to main becomes a running site in about fourteen minutes</text>
+  <text x="40" y="76" font-size="16" fill="#5f5f58">Terraform creates everything inside the VPC; the deploy workflow fills it.</text>
+  <text x="40" y="99" font-size="16" fill="#5f5f58">Thirteen of those minutes are ECS waiting for the new task to pass its health check.</text>
+
+  <!-- ── row 1 ─────────────────────────────────────────────── -->
+  <rect x="40" y="130" width="352" height="88" rx="9" fill="#ffffff" stroke="#c9c9c3" stroke-width="1.5"/>
+  <text x="216" y="168" font-size="18" font-weight="700" fill="#16160f" text-anchor="middle">You push to main</text>
+  <text x="216" y="194" font-size="15" fill="#6a6a63" text-anchor="middle">git push origin main</text>
+
+  <rect x="492" y="130" width="354" height="88" rx="9" fill="#ffffff" stroke="#c9c9c3" stroke-width="1.5"/>
+  <text x="669" y="164" font-size="18" font-weight="700" fill="#16160f" text-anchor="middle">Deploy workflow</text>
+  <text x="669" y="190" font-size="15" fill="#6a6a63" text-anchor="middle">deploy.yml — builds image, pushes to ECR</text>
+
+  <rect x="946" y="130" width="354" height="88" rx="9" fill="#ffffff" stroke="#c9c9c3" stroke-width="1.5"/>
+  <text x="1123" y="164" font-size="18" font-weight="700" fill="#16160f" text-anchor="middle">Amazon ECR</text>
+  <text x="1123" y="190" font-size="15" fill="#6a6a63" text-anchor="middle">Stores the built image</text>
+
+  <line x1="396" y1="174" x2="486" y2="174" stroke="#8a8a86" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="441" y="118" font-size="14" fill="#6a6a63" text-anchor="middle">on push to main</text>
+
+  <line x1="850" y1="174" x2="940" y2="174" stroke="#8a8a86" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="895" y="118" font-size="14" fill="#6a6a63" text-anchor="middle">docker push</text>
+
+  <!-- ── CI branch (parallel, non-gating) ──────────────────── -->
+  <line x1="216" y1="222" x2="216" y2="256" stroke="#aeaea8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ad)"/>
+  <rect x="40" y="258" width="352" height="96" rx="9" fill="#fafaf8" stroke="#cfcfc8" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="216" y="290" font-size="17" font-weight="700" fill="#4a4a44" text-anchor="middle">CI workflow</text>
+  <text x="216" y="314" font-size="15" fill="#6a6a63" text-anchor="middle">ci.yml — runs ./mvnw verify</text>
+  <text x="216" y="338" font-size="14" font-style="italic" fill="#8a7a4a" text-anchor="middle">Runs in parallel. Does not block the deploy.</text>
+
+  <!-- ── ECR pull elbow into the task ──────────────────────── -->
+  <path d="M1123,222 L1123,268 L669,268 L669,440" fill="none" stroke="#8a8a86" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="893" y="257" font-size="14" fill="#6a6a63" text-anchor="middle">pulls the new image</text>
+
+  <!-- ── AWS region panel ──────────────────────────────────── -->
+  <rect x="40" y="362" width="1260" height="340" rx="11" fill="#f0f0ed" stroke="#d9d9d3" stroke-width="1.5"/>
+  <text x="68" y="392" font-size="16" font-weight="700" fill="#44443e">AWS · us-east-2</text>
+
+  <!-- ── VPC boundary ──────────────────────────────────────── -->
+  <rect x="60" y="404" width="1222" height="200" rx="9" fill="#ffffff" fill-opacity="0.45" stroke="#b6b6ae" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="80" y="428" font-size="14" font-weight="600" fill="#6a6a63">VPC</text>
+
+  <rect x="78" y="442" width="342" height="142" rx="9" fill="#ffffff" stroke="#c9c9c3" stroke-width="1.5"/>
+  <text x="249" y="486" font-size="18" font-weight="700" fill="#16160f" text-anchor="middle">RDS Postgres 16</text>
+  <text x="249" y="512" font-size="15" fill="#6a6a63" text-anchor="middle">Private subnet</text>
+  <text x="249" y="536" font-size="15" fill="#6a6a63" text-anchor="middle">Not reachable publicly</text>
+
+  <rect x="480" y="442" width="380" height="142" rx="9" fill="#dce8f8" stroke="#2f6fd0" stroke-width="2"/>
+  <text x="670" y="486" font-size="18" font-weight="700" fill="#16160f" text-anchor="middle">Fargate task</text>
+  <text x="670" y="512" font-size="15" fill="#4a5a6a" text-anchor="middle">Public subnet, port 8080</text>
+  <text x="670" y="536" font-size="15" fill="#4a5a6a" text-anchor="middle">Runs the Spring Boot app</text>
+
+  <rect x="920" y="442" width="344" height="142" rx="9" fill="#ffffff" stroke="#c9c9c3" stroke-width="1.5"/>
+  <text x="1092" y="486" font-size="18" font-weight="700" fill="#16160f" text-anchor="middle">EFS volume</text>
+  <text x="1092" y="512" font-size="15" fill="#6a6a63" text-anchor="middle">Mounted at /app/uploads</text>
+  <text x="1092" y="536" font-size="15" fill="#6a6a63" text-anchor="middle">Listing photos persist</text>
+
+  <line x1="474" y1="513" x2="426" y2="513" stroke="#8a8a86" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="866" y1="513" x2="914" y2="513" stroke="#8a8a86" stroke-width="1.6" marker-end="url(#a)"/>
+
+  <!-- ── regional services, outside the VPC ────────────────── -->
+  <rect x="418" y="622" width="264" height="64" rx="9" fill="#ffffff" stroke="#c9c9c3" stroke-width="1.5"/>
+  <text x="550" y="647" font-size="15" font-weight="700" fill="#16160f" text-anchor="middle">Secrets Manager</text>
+  <text x="550" y="670" font-size="13" fill="#6a6a63" text-anchor="middle">DB password, injected at task start</text>
+
+  <rect x="722" y="622" width="264" height="64" rx="9" fill="#ffffff" stroke="#c9c9c3" stroke-width="1.5"/>
+  <text x="854" y="647" font-size="15" font-weight="700" fill="#16160f" text-anchor="middle">CloudWatch Logs</text>
+  <text x="854" y="670" font-size="13" fill="#6a6a63" text-anchor="middle">Container output, 7-day retention</text>
+
+  <line x1="550" y1="618" x2="550" y2="590" stroke="#8a8a86" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="854" y1="590" x2="854" y2="618" stroke="#8a8a86" stroke-width="1.6" marker-end="url(#a)"/>
+
+  <!-- ── visitor ───────────────────────────────────────────── -->
+  <rect x="512" y="792" width="378" height="88" rx="9" fill="#ffffff" stroke="#c9c9c3" stroke-width="1.5"/>
+  <text x="701" y="830" font-size="18" font-weight="700" fill="#16160f" text-anchor="middle">Your browser</text>
+  <text x="701" y="856" font-size="15" fill="#6a6a63" text-anchor="middle">http://IP:8080 — HTTP, no load balancer</text>
+
+  <line x1="701" y1="788" x2="701" y2="590" stroke="#8a8a86" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="723" y="742" font-size="14" fill="#6a6a63">visitors</text>
+</svg>

@@ -76,18 +76,116 @@ aws ecs update-service --cluster team9shop-cluster --service team9shop-service -
 
 RDS keeps billing when stopped, and AWS restarts a stopped instance after 7 days, so leave the database running.
 
+## Verify a deploy
+
+The deploy workflow waits for ECS service stability, and the task's container
+health check calls `/actuator/health/liveness`, so a green run already means
+Spring started. Confirm it by hand anyway after the first deploy:
+
+1. **Workflow:** the run on `main` is green and its job summary prints the URL.
+2. **ECS:** the service shows `1/1` tasks running and the task's health status is `HEALTHY`.
+   ```bash
+   aws ecs describe-services --cluster team9shop-cluster --services team9shop-service \
+     --query 'services[0].{running:runningCount,desired:desiredCount,deployments:length(deployments)}'
+   ```
+   `deployments: 1` means the rollout finished; `2` means the old task is still draining.
+3. **App:** the storefront loads at `http://<public-ip>:8080`.
+4. **Database:** log in and place a test order. An order that survives a redeploy proves RDS, not the container, holds it.
+5. **Uploads:** upload a listing photo, redeploy, and check the photo still loads. That proves the EFS mount.
+6. **Logs:** `/ecs/team9shop` in CloudWatch shows the Spring Boot startup banner and no stack traces.
+
+If the service keeps cycling tasks, the logs from step 6 say why. The usual causes are a
+wrong database password secret, the EFS UID not matching the Dockerfile (10001), or a
+failed Hibernate schema update.
+
 ## Teardown
 
-```bash
-terraform destroy
-```
+Everything here is in Terraform, and the design was chosen so `terraform destroy`
+removes it cleanly:
 
-Destroy will fail if ECR still holds images. Empty the repository first:
+| Resource | Why it destroys cleanly |
+|---|---|
+| RDS | `skip_final_snapshot = true` and `deletion_protection = false`: no leftover snapshot billing for storage |
+| Secrets Manager | `recovery_window_in_days = 0`: deleted at once, so a fresh apply can reuse the name |
+| EFS | File system, mount targets and access point are all Terraform resources; photos are deleted with it |
+| CloudWatch | The log group is Terraform-managed, so its logs go with it |
+| Budget | Terraform-managed, so it goes with the stack |
+
+What Terraform does **not** own, and so needs handling by hand: the images the
+workflow pushed to ECR, and the task definition revisions the workflow registered.
+
+Run these from the machine that holds the state (state is local; see below), in this order.
+
+### 1. Stop new deploys
+
+A merge to `main` after teardown would fail trying to assume a deleted role. In
+GitHub, disable the **Deploy to AWS** workflow (Actions → Deploy to AWS → ⋯ →
+Disable workflow), then delete the `AWS_DEPLOY_ROLE` repository variable.
+
+### 2. Save anything you want to keep
+
+The database has no final snapshot and EFS is deleted with its photos. Take any
+screenshots for `docs/deployment/images/` now; they cannot be retaken without a
+fresh `apply`.
+
+### 3. Empty ECR
+
+Destroy fails on a repository that still holds images.
 
 ```bash
 aws ecr batch-delete-image --repository-name team9shop \
   --image-ids "$(aws ecr list-images --repository-name team9shop --query 'imageIds[*]' --output json)"
 ```
+
+The lifecycle policy keeps at most 10 images, well under the 100-per-call limit.
+
+### 4. Destroy
+
+```bash
+cd infra/terraform
+terraform plan -destroy    # read the list
+terraform destroy
+```
+
+Expect about 10 minutes; RDS deletion is the slow part. If it fails partway, run
+`terraform destroy` again: it picks up what is left.
+
+### 5. Clean up what Terraform never owned
+
+Task definition revisions cost nothing, but leave them inactive so the account is clean:
+
+```bash
+for td in $(aws ecs list-task-definitions --family-prefix team9shop --status ACTIVE --query 'taskDefinitionArns[]' --output text); do
+  aws ecs deregister-task-definition --task-definition "$td" > /dev/null
+done
+```
+
+### 6. Verify nothing is left
+
+```bash
+terraform state list                     # should print nothing
+aws ecs list-clusters --query 'clusterArns'
+aws rds describe-db-instances --query 'DBInstances[].DBInstanceIdentifier'
+aws rds describe-db-snapshots --snapshot-type manual --query 'DBSnapshots[].DBSnapshotIdentifier'
+aws efs describe-file-systems --query 'FileSystems[].Name'
+aws ecr describe-repositories --query 'repositories[].repositoryName'
+aws secretsmanager list-secrets --include-planned-deletion --query 'SecretList[].Name'
+aws ec2 describe-vpcs --filters Name=tag:Name,Values=team9shop* --query 'Vpcs[].VpcId'
+```
+
+Every command should return an empty list (or only resources from other projects).
+All of these use `us-east-2`; check that your CLI default region matches, or add
+`--region us-east-2`.
+
+Finally, check **Billing → Cost Explorer** grouped by service a day or two later.
+Spend should drop to zero for ECS, RDS, EFS and ECR. The Terraform budget is gone
+with the stack, so this manual check is the backstop.
+
+### Rebuilding
+
+Teardown is cheap to undo: `terraform apply` (about 12 minutes), set the new
+`AWS_DEPLOY_ROLE` value, re-enable the workflow, and run it once with
+**Run workflow**. The database comes back empty and `data.sql` reseeds it.
 
 ## State
 
